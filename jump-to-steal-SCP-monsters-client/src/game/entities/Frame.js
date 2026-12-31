@@ -49,7 +49,7 @@ export const FLOOR_H = 54;     // floor to floor: tall enough for a stage-10 cha
 export const FLOOR_CAP = 8;    // boxes / countries on one floor (its eight slots): when it is full the next floor is needed
 export const PED_H = 3.2;      // the glass stages' height (the boxes and countries stand on top)
 const W = PLOT.width;
-const HEAD_PX = (level) => 2.4 + 0.15 * level;   // the cubes of the monster's face over the gate (24 across: 60 to 75 wide)
+const HEAD_PX = (level) => 2.4 + 0.15 * level;   // how big a 24th of the monster's face over the gate is (so: 60 to 75 wide)
 export const BACK_STEP = 18;   // how much further back the plot reaches with every upgrade
 // the most: right up to the hub's south wall and no further (the back fence, the railings and the
 // level-5 roof's overhang, 3 past the fence, all stay inside the wall's inner face)
@@ -531,8 +531,8 @@ export class Frame {
     const g = new Voxels();
     const z = this.fz - this.D / 2 - (this.level >= 5 ? 5 : 0.8),   // (level 5: in front of the roof's edge)
       look = { size: HEAD_PX(this.level), light: def.glow, horn: def.line2 || def.trim, edge: def.edge };
-    addFace(g, this.level + 1, { ...look, at: [this.cx, y - 2, z], out: [0, 0, -1] });
-    addFace(g, this.level + 1, { ...look, at: [this.cx, y - 2, z], out: [0, 0, 1], deep: 0.4 });
+    addFace(g, this.level + 1, { ...look, at: [this.cx, y - 2, z], out: [0, 0, -1], deep: 0.8 });
+    addFace(g, this.level + 1, { ...look, at: [this.cx, y - 2, z], out: [0, 0, 1], deep: 0.4, lite: true });
     return headMesh(g);
   }
   dropHead() {

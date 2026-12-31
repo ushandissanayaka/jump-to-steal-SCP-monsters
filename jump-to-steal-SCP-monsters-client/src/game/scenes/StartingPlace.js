@@ -23,7 +23,7 @@ import { animStep } from '../util/animLod.js';
 import { MistyVoxels } from '../util/mistyVoxels.js';
 import { DreamSmoke } from '../entities/DreamSmoke.js';
 import { Uplights } from '../entities/Uplights.js';
-import { buildScpLobby } from './ScpLobby.js';
+import { buildScpLobby, boardRoof } from './ScpLobby.js';
 import { wallGarden } from './WallGarden.js';
 import { RockWall, ROCK_DEEP } from '../util/rockWall.js';
 import { solid } from './lobbyKit.js';
@@ -645,13 +645,15 @@ function fenceRun(v, x0, z0, x1, z1, s = 1.4) {
   }
 }
 
-// A wooden sign board on two legs with a painted canvas face, facing +z.
-function signBoard(p, draw, w = 8, h = 4.6) {
+// A wooden sign board on two legs with a painted canvas face, facing +z, under a striped roof like the
+// shops' (stripe: its colour).
+function signBoard(p, draw, stripe, w = 8, h = 4.6) {
   solid(p, (s) => {
-    for (const x of [-1, 1]) {   // turned posts on stone feet, golden knobs on top
-      s.box((x * w) / 2 + x * 0.5, 0, 0, 1.5, 0.7, 1.9, '#8d8f9c', { f: 'stone' }).lathe((x * w) / 2 + x * 0.5, 0.6, 0, [[0.5, 0], [0.5, 0.3], [0.36, 0.6], [0.36, h + 1.6], [0.52, h + 1.9], [0.52, h + 2.3]], WOOD, { f: 'wood', seg: 12 }).ball((x * w) / 2 + x * 0.5, h + 3.3, 0, 0.5, '#ffb21c', { f: 'gold', seg: 12 });
+    for (const x of [-1, 1]) {   // turned posts on stone feet
+      s.box((x * w) / 2 + x * 0.5, 0, 0, 1.5, 0.7, 1.9, '#8d8f9c', { f: 'stone' }).lathe((x * w) / 2 + x * 0.5, 0.6, 0, [[0.5, 0], [0.5, 0.3], [0.36, 0.6], [0.36, h + 2.4], [0.52, h + 2.7], [0.52, h + 3.5]], WOOD, { f: 'wood', seg: 12 });
     }
-    s.box(0, 2.0, -0.05, w + 0.8, h + 0.8, 0.8, FENCE_DARK, { f: 'wood', r: 0.2 }).roof(h + 3, w + 1.6, 2.6, w - 0.4, 0.4, 1, ['#d8442a', '#f0643a'], { tile: 0.8, thick: 0.42 });
+    s.box(0, 2.0, -0.05, w + 0.8, h + 0.8, 0.8, FENCE_DARK, { f: 'wood', r: 0.2 });
+    boardRoof(s, h + 3, w, stripe);
   });
   const c = canvas(512, Math.round(512 * (h / w)), draw);
   const tex = canvasTexture(c);
@@ -1308,9 +1310,9 @@ export class StartingPlace {
       const off = gate / 2 + 11;                                // (well apart: a wide path between them)
       const bz = n - 4 * k - 4;
       const jb = W(-off, bz), fb = W(off, bz);
-      const jBoard = signBoard(new Prop(this, jb.x, jb.z, k, Math.PI / 2 + c.ry), jumpBoard(1, '$625'));
+      const jBoard = signBoard(new Prop(this, jb.x, jb.z, k, Math.PI / 2 + c.ry), jumpBoard(1, '$625'), '#e01828');
       if (p === MY_PLOT) this.myJumpBoard = jBoard;
-      const fBoard = signBoard(new Prop(this, fb.x, fb.z, k, -Math.PI / 2 + c.ry), frameBoard('Lime', '#c0ff2a', '$3K'));
+      const fBoard = signBoard(new Prop(this, fb.x, fb.z, k, -Math.PI / 2 + c.ry), frameBoard('Lime', '#c0ff2a', '$3K'), '#9a2cf4');
       if (p === MY_PLOT) this.myFrameBoard = fBoard;
       const ti = W(-off + 4, bz), pi = W(off - 4, bz);
       this.interactables.push({ id: `tramp:${p}`, x: ti.x, z: ti.z, r: 7, verb: 'Upgrade', title: 'Trampoline ($625)', plot: p });
@@ -1318,7 +1320,7 @@ export class StartingPlace {
       // the Speed treadmill's board: beside the treadmill (right of the gate, see PowerTreadmill), on its
       // outer side, facing the hub
       const mb = W(47 + 19, n - 24), mi = W(47 + 19, n - 28);
-      const mBoard = signBoard(new Prop(this, mb.x, mb.z, k, Math.PI + c.ry), speedBoard(1, '$2K'));
+      const mBoard = signBoard(new Prop(this, mb.x, mb.z, k, Math.PI + c.ry), speedBoard(1, '$2K'), '#2adcf0');
       if (p === MY_PLOT) this.mySpeedBoard = mBoard;
       this.interactables.push({ id: `mill:${p}`, x: mi.x, z: mi.z, r: 7, verb: 'Upgrade', title: 'Treadmill ($2K)', plot: p });
 

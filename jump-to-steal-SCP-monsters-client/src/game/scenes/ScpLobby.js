@@ -313,6 +313,15 @@ function stall(p, { stripe, pad, title }, keeper) {
   p.solid(-W / 2, W / 2, -D / 2, D / 2 + 0.6);
   p.label(title, title.length > 1 ? 4.6 : 2.9, title.length > 1 ? 19.6 : 18.4);
 }
+// the same striped roof, small, for a board w wide (the plots' upgrade boards: StartingPlace.signBoard): y: where
+// its front edge hangs down to
+export function boardRoof(s, y, w, stripe) {
+  for (let i = 0; i < 5; i++) {
+    const c = i % 2 ? '#d4ccec' : stripe, each = (w + 2.6) / 5, x = (i - 2) * each, W = each - 0.04;
+    brick(s, x, y + 0.85, 0.95, W, 0.5, 3.1, c, 't', { rx: 0.3 }); brick(s, x, y + 1.32, -1.15, W, 0.5, 1.7, c, 't');
+    brick(s, x, y, 2.45, W, 1, 0.45, c, 'f'); brick(s, x, y + 0.55, -2.05, W, 1.2, 0.45, c, '');
+  }
+}
 // a spring standing up: r wide, h high
 const spring = (s, x, y, z, r, h, color, turns = 4.5, w = 0.2) => s.pipe(Array.from({ length: Math.round(turns * 12) + 1 }, (_, i) => { const a = (i / 12) * TAU; return [x + Math.cos(a) * r, y + (i / (turns * 12)) * h, z + Math.sin(a) * r]; }), w, color, { f: 'plastic', seg: 8 });
 // the Gear Shop's goods: a coil of every colour on the counter, and a big one over each corner of the roof

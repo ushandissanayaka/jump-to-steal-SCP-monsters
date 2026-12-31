@@ -2,7 +2,7 @@
 // Upgrade Jump board. It is there as soon as the player has a pen: no need to buy it.
 //
 //   The mat is a monster's face lying on its back (MonsterFace.js), another one at every level: horns, ears,
-//   eyes and teeth of blocks in the level's light colour, on a glowing rim of the same shape and steel
+//   shining eyes and teeth in the level's light colour, on a glowing rim of the same shape and steel
 //   coils, with a glowing ring round it on the ground and "+N Jump" floating over it.
 //
 // It can be upgraded 5 times (levels 1 to 6). Every level has its own colours (THEMES: Aqua,
@@ -56,7 +56,7 @@ export const trampFromOld = (old) => [1, 2, 2, 3, 3, 4, 4, 5, 5, 6][Math.max(1, 
 let _glow = null;
 const glowMap = () => (_glow ??= glowTexture());
 
-const FACE_PX = 1.3;                // the face's cubes
+const FACE_PX = 1.3;                // how big a 24th of the face is
 const FACE_MID = 11 * FACE_PX;      // (from its chin to the middle of the mat)
 
 export class Trampoline {
@@ -106,7 +106,7 @@ export class Trampoline {
     // the mat: the monster's face, its chin towards whoever comes up to it
     this.mat = new THREE.Group();
     const face = new Voxels();
-    addFace(face, this.level, { at: [0, -0.7, -FACE_MID], up: [0, 0, 1], out: [0, 1, 0], size: FACE_PX, deep: 0.5, light: th.drift ? '#ff5af0' : th.pattern, horn: th.rim[1], edge: th.mat });
+    addFace(face, this.level, { at: [0, -0.7, -FACE_MID], up: [0, 0, 1], out: [0, 1, 0], size: FACE_PX, deep: 0.2, lite: this.lite, light: th.drift ? '#ff5af0' : th.pattern, horn: th.rim[1], edge: th.mat });
     this.mat.add(faceMesh(face));
     this.mat.position.y = TRAMP_TOP - 0.12;
     body.add(this.mat);
