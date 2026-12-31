@@ -1,8 +1,13 @@
 // Makes the game's own music (original, written for this game: free to use, nobody else's tune):
 //
-//   public/audio/haunted-box.mp3   "The Haunted Music Box": the main theme. Slow horror: an old music box a
+//   public/audio/monster-heist.mp3 "Monster Heist": the main theme. Fast (150 beats a minute) and sneaky: a
+//                                  crooked music box over a biting, sliding bass, and a crowd of monsters
+//                                  grunting in time with the drums
+//   public/audio/breach.mp3        "Containment Breach": while a guardian is after you. Faster still (180):
+//                                  galloping strings, a far-off siren, heavy drums, the monsters louder
+//   public/audio/haunted-box.mp3   "The Haunted Music Box": the theme before it (not played now). Slow horror: an old music box a
 //                                  little out of tune, a low piano, a heartbeat, wind, and a ghost singing
-//   public/audio/it-follows.mp3    "It Follows": while a protector is after you. Not fast either: heavy
+//   public/audio/it-follows.mp3    "It Follows": the chase before it (not played now). Slow: heavy
 //                                  steps, a heartbeat, growling low strings and shrieking high ones
 //   public/audio/new-year.mp3      "Midnight Party": the theme before it (not played now). A fast New Year's Eve party song: the
 //                                  clock strikes twelve, a countdown, then dance drums, claps, bright
@@ -15,7 +20,7 @@
 //
 // The notes are below; every instrument is worked out sample by sample, so the game only plays a
 // finished file (no work for a phone while playing). Change a tune, then run:
-//   node tools/makeMusic.mjs <path to ffmpeg> [haunted-box | it-follows | new-year | snow-ninja | sleigh-chase]
+//   node tools/makeMusic.mjs <path to ffmpeg> [monster-heist | breach | haunted-box | it-follows | new-year | snow-ninja | sleigh-chase]
 // Each file repeats without a gap: it starts PAD seconds before the tune and ends PAD seconds after,
 // with the tune wrapped round, and the game loops the middle (see src/game/audio/MusicPlayer.js).
 
@@ -380,6 +385,122 @@ function itFollows() {
   return { m, len };
 }
 
+// ---- the fast tunes: "Monster Heist" and "Containment Breach"
+// a crowd of monsters grunting in time ("HUH! huh-huh!"): a torn low voice through a mouth (two formants)
+function grunt(m, t, f, len, vol, [f1, f2] = [620, 1050], pan = 0) {
+  const dur = len + 0.05;
+  for (const [det, p] of [[0.97, -0.45], [1, 0], [1.045, 0.45]]) {
+    let ph = rnd(), a1 = 0, a2 = 0, b1 = 0, b2 = 0; const q = 0.965, c1 = 2 * q * Math.cos(TAU * f1 * det / SR), c2 = 2 * q * Math.cos(TAU * f2 * det / SR), jit = 26 + rnd() * 8;
+    m.add(t + rnd() * 0.008, dur, vol / 3, Math.max(-1, Math.min(1, pan + p)), 0.35, (i, x) => {
+      ph += f * det * (1.25 - 0.35 * Math.min(1, x / len)) / SR; if (ph >= 1) ph -= 1;
+      const e = ((2 * ph - 1) * (0.62 + 0.38 * Math.sin(TAU * jit * x)) + (rnd() - 0.5) * 0.7) * 0.07;
+      const y1 = e + c1 * a1 - q * q * a2; a2 = a1; a1 = y1; const y2 = e + c2 * b1 - q * q * b2; b2 = b1; b1 = y2;
+      return Math.tanh((y1 + y2 * 0.8) * 2.2) * fade(x, dur, 0.008, 0.07);
+    });
+  }
+}
+// a rubbery bass that bites and slides into its note (from: where it slides from)
+function acid(m, t, from, f, len, vol, open = 1) {
+  let ph = 0, lo = 0, ba = 0; const dur = len + 0.03;
+  m.add(t, dur, vol, 0, 0.03, (i, x) => {
+    ph += (f + (from - f) * Math.exp(-x * 45)) / SR; if (ph >= 1) ph -= 1;
+    const c = 2 * Math.sin(Math.PI * (170 + 1700 * open * Math.exp(-x * 13)) / SR);
+    lo += c * ba; ba += c * ((2 * ph - 1) - lo - 0.32 * ba);
+    return Math.tanh(lo * 1.6 + Math.sin(TAU * ph) * 0.5) * fade(x, dur, 0.004, 0.03);
+  });
+}
+// tiptoes: a dry wooden tick, high or low
+const wood = (m, t, v, f, pan) => m.add(t, 0.07, v, pan, 0.25, (i, x) => (Math.sin(TAU * f * x) + 0.5 * Math.sin(TAU * f * 2.42 * x)) * Math.exp(-x * 75));
+// the siren of the site, far off: it goes up and down once a bar
+function siren(m, t, len, lo, hi, v, pan) { let ph = 0; m.add(t, len, v, pan, 0.8, (i, x) => { ph += (lo + (hi - lo) * (0.5 - 0.5 * Math.cos(TAU * x / len))) / SR; return (Math.sin(TAU * ph) + 0.3 * Math.sin(TAU * 3 * ph)) * fade(x, len, 0.06, 0.06); }); }
+
+const OH = [520, 900], AH = [760, 1250], EH = [560, 1650];
+const mDm = [38, [62, 65, 69]], mBb = [34, [62, 65, 70]], mC = [36, [64, 67, 72]], mGm = [31, [62, 67, 70]], mEb = [39, [63, 67, 70]], mA = [33, [61, 64, 69]];
+const heistA = [
+  [[0, 74, 3], [3, 77, 3], [6, 81, 2], [8, 80, 2], [10, 81, 2], [12, 77, 2], [14, 74, 2]], [[0, 73, 3], [3, 74, 3], [6, 77, 2], [8, 74, 6]],
+  [[0, 75, 3], [3, 79, 3], [6, 82, 2], [8, 81, 1], [9, 82, 1], [10, 79, 2], [12, 75, 4]], [[0, 76, 3], [3, 73, 3], [6, 69, 2], [8, 73, 2], [10, 76, 2], [12, 79, 2], [14, 76, 2]],
+  [[0, 74, 3], [3, 77, 3], [6, 81, 2], [8, 80, 2], [10, 81, 2], [12, 77, 2], [14, 74, 2]], [[0, 86, 3], [3, 84, 3], [6, 81, 2], [8, 77, 4], [12, 81, 4]],
+  [[0, 82, 3], [3, 79, 3], [6, 74, 2], [8, 79, 2], [10, 82, 2], [12, 86, 4]], [[0, 85, 4], [4, 81, 2], [6, 76, 2], [8, 73, 6]]];
+const heistB = [
+  [[0, 86, 4], [4, 82, 2], [6, 86, 2], [8, 89, 4], [12, 86, 4]], [[0, 88, 3], [3, 84, 3], [6, 79, 2], [8, 84, 4], [12, 88, 4]],
+  [[0, 89, 3], [3, 88, 1], [4, 86, 4], [8, 81, 4], [12, 77, 4]], [[0, 80, 2], [2, 81, 6], [8, 86, 4], [12, 81, 4]],
+  [[0, 82, 3], [3, 86, 3], [6, 91, 2], [8, 89, 4], [12, 86, 4]], [[0, 87, 3], [3, 91, 3], [6, 87, 2], [8, 82, 4], [12, 79, 4]],
+  [[0, 81, 2], [2, 85, 2], [4, 88, 4], [8, 85, 2], [10, 81, 2], [12, 76, 4]], [[0, 73, 2], [2, 76, 2], [4, 79, 2], [6, 82, 2], [8, 85, 7]]];
+
+function monsterHeist() {
+  const st = 0.1, bar = 1.6, verse = [mDm, mDm, mEb, mA, mDm, mDm, mGm, mA], hook = [mBb, mC, mDm, mDm, mGm, mEb, mA, mA];   // (150 beats a minute)
+  const parts = [{ name: 'sneak', chords: [mDm, mDm, mEb, mA] }, { name: 'a', chords: verse, mel: heistA }, { name: 'c', chords: hook, mel: heistB },
+    { name: 'break', chords: [mDm, mEb, mDm, mA] }, { name: 'a2', chords: verse, mel: heistA }, { name: 'c2', chords: hook, mel: heistB }];
+  const bars = parts.reduce((s, p) => s + p.chords.length, 0), len = bars * bar, m = new Mix(len + 5);
+  let b0 = 0;
+  for (const p of parts) {
+    const P = p.name, big = P[0] === 'c', quiet = P === 'sneak' || P === 'break', end = p.chords.length - 1;
+    if (big) { swell(m, b0 * bar - 1.4, 1.4, 0.12); tubular(m, b0 * bar, hz(50), 0.13); glitter(m, b0 * bar, 0.035); }
+    if (P === 'break') backwards(m, b0 * bar - 1.2, 1.2, 0.35, 0.3);
+    p.chords.forEach((ch, b) => {
+      const t0 = b0 * bar, at = (s) => t0 + (s + (s % 2 ? 0.14 : 0)) * st, last = b === end;
+      // the tune: the crooked music box with a plucked string under it; in the chorus the whole band
+      for (const [s, n, l] of p.mel?.[b] || []) {
+        const t = at(s), d = l * st;
+        if (!big) { oldBox(m, t, hz(n), d, 0.24, 0.2); pluck(m, t, hz(n - 12), d, 0.42, -0.2); if (P === 'a2') koto(m, t, hz(n), d, 0.3, -0.35); }
+        else { saws(m, t, hz(n - 12), d * 0.92, 0.34, { cut: 2100, sweep: 2600, a: 0.012, r: 0.08, voices: 5, vib: 0.004, wet: 0.35 }); oldBox(m, t, hz(n), d, 0.2, 0.25); if (P === 'c2') koto(m, t, hz(n), d, 0.26, -0.3); }
+      }
+      // creeping: tiptoes round the listener, a little run of the box
+      if (quiet) for (let s = 0; s < 16; s += 2) wood(m, at(s), s % 4 ? 0.16 : 0.24, [900, 1180, 760, 1340][(s / 2) % 4], [-0.7, -0.25, 0.25, 0.7][(s / 2) % 4]);
+      if (quiet) for (const [s, k] of [[2, 0], [5, 1], [8, 2], [11, 1], [14, 0]]) oldBox(m, at(s), hz(ch[1][k] + 12), st * 2, 0.17, 0.4);
+      // the bass: never on the beat you expect, sliding up from a half step below
+      for (const [s, up, l] of quiet ? [[0, 0, 2], [3, 0, 1], [6, 1, 1], [7, 0, 2], [11, 0, 1], [14, 12, 1]] : [[0, 0, 2], [2, 12, 1], [3, 0, 2], [6, 0, 1], [7, 12, 1], [8, 0, 2], [10, 7, 1], [11, 0, 2], [13, 12, 1], [14, 1, 1], [15, 0, 1]]) { const f = hz(ch[0] + (ch[0] < 36 ? 12 : 0) + up); acid(m, at(s), f * 0.94, f, l * st * 0.9, quiet ? 0.26 : 0.3, big ? 1.25 : quiet ? 0.6 : 0.95); }
+      // chords: stabs off the beat; held strings under the chorus
+      if (!quiet) for (const s of [2, 6, 10, 13]) for (const n of ch[1]) pluck(m, at(s), hz(n), st * 1.2, 0.09, n % 2 ? 0.55 : -0.55);
+      if (big) for (const n of ch[1]) saws(m, t0, hz(n), bar * 0.97, 0.085, { cut: 1500, a: 0.05, r: 0.15, voices: 4, vib: 0.003, wet: 0.5 });
+      // the monsters join in
+      if (P !== 'sneak' || b >= 2) for (const [s, F, k] of big ? [[0, AH, 1], [6, OH, 0.75], [8, AH, 1], [14, EH, 0.7]] : b % 2 ? [[6, OH, 0.7], [8, OH, 0.85], [11, AH, 1]] : [[4, OH, 0.8], [12, AH, 0.8]]) grunt(m, at(s), hz(ch[0] + (ch[0] < 36 ? 12 : 0)), st * 1.3, 0.62 * k, F);
+      if (P === 'a2' && b % 4 === 1) { ghost(m, at(0), hz(77), hz(81), bar * 0.8, 0.07, 0.6); }
+      // drums
+      if (quiet) { heart(m, at(0), 0.5); heart(m, at(8), 0.4); if (last) for (let s = 8; s < 16; s++) taiko(m, at(s), 0.16 + (s - 8) * 0.035, 118 - (s - 8) * 5); }
+      else {
+        for (const s of big ? [0, 4, 8, 12] : [0, 3, 8, 11]) kick(m, at(s), big ? 0.56 : 0.5);
+        for (const s of [4, 12]) { snare(m, at(s), 0.26); clap(m, at(s), 0.3); }
+        for (let s = 0; s < 16; s++) hat(m, at(s), s % 4 === 2 ? 0.13 : 0.05, big && s % 4 === 2);
+        for (const s of [6, 14]) taiko(m, at(s), 0.26, 92);
+        if (last) [10, 11, 13, 14, 15].forEach((s, i) => taiko(m, at(s), 0.28, 124 - i * 11));
+      }
+      b0++;
+    });
+  }
+  return { m, len };
+}
+
+function breach() {
+  const bar = 4 / 3, st = bar / 16, line = [mDm, mDm, mEb, mDm, mBb, mGm, mEb, mA, mDm, mDm, mEb, mDm, mGm, mBb, mA, mA], len = line.length * bar, m = new Mix(len + 5);   // (180 beats a minute)
+  const mel = [
+    [[0, 86, 2], [2, 81, 1], [3, 86, 3], [6, 89, 2], [8, 87, 2], [10, 86, 2], [12, 81, 4]], [[0, 80, 2], [2, 81, 2], [4, 77, 4], [8, 74, 4], [12, 77, 2], [14, 81, 2]],
+    [[0, 87, 2], [2, 82, 1], [3, 87, 3], [6, 91, 2], [8, 87, 2], [10, 82, 2], [12, 79, 4]], [[0, 86, 6], [6, 85, 2], [8, 86, 6]],
+    [[0, 86, 3], [3, 89, 3], [6, 86, 2], [8, 82, 4], [12, 86, 4]], [[0, 82, 3], [3, 86, 3], [6, 82, 2], [8, 79, 4], [12, 82, 4]],
+    [[0, 87, 2], [2, 86, 2], [4, 84, 2], [6, 82, 2], [8, 79, 4], [12, 82, 4]], [[0, 85, 2], [2, 81, 2], [4, 76, 2], [6, 81, 2], [8, 85, 2], [10, 88, 2], [12, 91, 4]]];
+  line.forEach((ch, b) => {
+    const t0 = b * bar, at = (s) => t0 + s * st, more = b >= 8, low = ch[0] + (ch[0] < 36 ? 12 : 0);
+    siren(m, t0, bar, 560, 840, more ? 0.05 : 0.035, b % 2 ? 0.6 : -0.6);
+    // running feet: the strings gallop, the bass bites under them
+    for (let s = 0; s < 16; s++) if (s % 4 !== 1) saws(m, at(s), hz(low + 12 + (s === 14 ? 1 : 0)), st * 0.8, s % 4 ? 0.22 : 0.34, { cut: 900, sweep: 1500, a: 0.006, r: 0.04, voices: 3, vib: 0, pan: -0.25, wet: 0.2 });
+    for (const s of [0, 3, 6, 8, 11, 14]) acid(m, at(s), hz(low) * 0.94, hz(low), st * 1.7, 0.3, 1.2);
+    for (const [s, n, l] of mel[b % 8]) {
+      saws(m, at(s), hz(n - 12), l * st * 0.9, 0.3, { cut: 2000, sweep: 3000, a: 0.008, r: 0.06, voices: 4, wet: 0.3, pan: 0.1 });
+      if (more) saws(m, at(s), hz(n), l * st * 0.9, 0.14, { cut: 2800, sweep: 2000, a: 0.008, r: 0.06, voices: 4, vib: 0.008, wet: 0.45, pan: 0.35 });
+      else oldBox(m, at(s), hz(n), l * st, 0.15, 0.35);
+    }
+    for (const s of b % 2 ? [0, 6, 8, 12, 14] : [0, 6, 12]) grunt(m, at(s), hz(low), st * 1.6, 0.6, s % 8 ? OH : AH);
+    for (const s of [0, 4, 8, 12]) kick(m, at(s), 0.54);
+    for (const s of [4, 12]) { snare(m, at(s), 0.28); clap(m, at(s), 0.22); }
+    for (let s = 0; s < 16; s += 2) hat(m, at(s), s % 4 ? 0.12 : 0.05, more && s % 4 === 2);
+    for (const s of [0, 3, 6, 10, 13]) taiko(m, at(s), s ? 0.24 : 0.36, s % 2 ? 96 : 70);
+    if (b % 4 === 3) for (let s = 8; s < 16; s++) taiko(m, at(s), 0.16 + (s - 8) * 0.03, 122 - (s - 8) * 6);
+    if (b % 2) for (const n of [86, 87, 92]) saws(m, at(8), hz(n), st * 1.2, 0.05, { cut: 3200, sweep: 1800, a: 0.01, r: 0.1, voices: 3, vib: 0.01, wet: 0.7, pan: -0.4 });
+  });
+  backwards(m, 8 * bar - 1.1, 1.1, 0.35, 0); backwards(m, len - 1.1, 1.1, 0.35, 0);
+  return { m, len };
+}
+
 // ---------------------------------------------------------------- out to a file
 if (process.argv[2] === 'tune') {   // (a check: how far each plucked note is from its pitch)
   for (const n of [45, 62, 74, 86, 93]) {
@@ -396,7 +517,7 @@ if (process.argv[2] === 'tune') {   // (a check: how far each plucked note is fr
   process.exit(0);
 }
 const ffmpeg = process.argv[2] || 'ffmpeg';
-for (const [name, make] of [['haunted-box', hauntedBox], ['it-follows', itFollows], ['new-year', newYear], ['snow-ninja', snowNinja], ['sleigh-chase', sleighChase]]) {
+for (const [name, make] of [['monster-heist', monsterHeist], ['breach', breach], ['haunted-box', hauntedBox], ['it-follows', itFollows], ['new-year', newYear], ['snow-ninja', snowNinja], ['sleigh-chase', sleighChase]]) {
   if (process.argv[3] && process.argv[3] !== name) continue;
   const { m, len } = make();
   m.hall();

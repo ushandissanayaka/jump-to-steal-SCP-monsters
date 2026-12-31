@@ -74,10 +74,10 @@ export class StartingPlaceRoom extends Room {
     this.waiting = new Map();     // userId -> { rec, sessionId }: a dropped seat kept for its player
     this.lastPlot = new Map();    // userId -> the plot they had here (theirs again when they come back)
     this.setState(new StartingPlaceState());
-    // where new players go first (see gameServer.define): a room with somebody playing alone, then the
-    // fullest one. (players really connected: a seat kept for someone who dropped is no company)
+    // where new players go first (see gameServer.define): a room with one player, then one with two,
+    // then the fullest one. (players really connected: a seat kept for someone who dropped is no company)
     const people = () => this.clients.length;
-    Object.defineProperty(this.listing, 'rank', { configurable: true, get: () => (people() === 1 ? PLOT_COUNT + 1 : people()) });
+    Object.defineProperty(this.listing, 'rank', { configurable: true, get: () => { const n = people(); return n === 1 || n === 2 ? PLOT_COUNT + 3 - n : n; } });
     // (opened for the players of a room that is gone: its day / night clock goes on, nothing jumps)
     const clock = Number(options.cycleStart), now = Date.now();
     if (options.group && clock <= now && clock > now - 30 * 86_400_000) this.state.cycleStart = clock;

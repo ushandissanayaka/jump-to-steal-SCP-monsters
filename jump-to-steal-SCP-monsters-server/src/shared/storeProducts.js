@@ -1,3 +1,7 @@
+// OFF: everything in this game is bought with the player's own dollars, so nothing is declared to Boxity's Game
+// Store and nothing is sold for Gems. (true here and GEM_BUTTONS in the client's shopCatalog.js: on sale again.)
+export const SELL_FOR_GEMS = false;
+
 // What the game sells for Gems. The server declares this list to Boxity's Game Store when it starts, so
 // these prices are the real ones (the client shows the prices Boxity answers with, see
 // setGemPrices in the client's shopCatalog.js). A sku is permanent: never rename or reuse one.

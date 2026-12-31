@@ -13,7 +13,7 @@
 // save already holds.
 
 import { HOSTED, hostedPost, untilItWorks } from '../env.js';
-import { PRODUCTS } from '../shared/storeProducts.js';
+import { PRODUCTS, SELL_FOR_GEMS } from '../shared/storeProducts.js';
 import { getProfile, saveProfileStrict, pendingGrantsFor, claimGrant } from './profiles.js';
 import { onGrantRecorded } from '../webhooks/legionWebhook.js';
 
@@ -33,7 +33,7 @@ const inSave = (userId, tx) => {
 
 // a signed-in player is in a room on this pod (or left it)
 export function storeJoin(userId, client) {
-  if (!accountOf(userId)) return;
+  if (!SELL_FOR_GEMS || !accountOf(userId)) return;
   players.set(userId, { client, waiting: players.get(userId)?.waiting || new Map() });
   collect([userId]);
 }
@@ -96,6 +96,7 @@ export async function settle(userId) {
 }
 
 export function installStore() {
+  if (!SELL_FOR_GEMS) return { stop() {} };   // (dollars only: see storeProducts.js)
   const timer = setInterval(() => { if (players.size) collect([...players.keys()]); }, EVERY_MS);
   timer.unref();
   const offGrants = onGrantRecorded((userId) => collect([userId]));

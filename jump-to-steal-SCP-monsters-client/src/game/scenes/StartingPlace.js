@@ -272,7 +272,7 @@ function rockWall(place, axis, from, to, at, h, t, ends = [false, false]) {
   const m = rock.mesh();
   m.position.set(along ? mid : at, 0, along ? at : mid);
   place.scene.add(m);
-  if (!along) (place.wallRuns ??= []).push({ from, to, at, h, t });
+  (along ? (place.crossRuns ??= []) : (place.wallRuns ??= [])).push({ from, to, at, h, t, along });
 }
 
 // ---------------------------------------------------------------- the hub's decorations
@@ -1429,6 +1429,9 @@ export class StartingPlace {
       const floor = trackY((w.from + w.to) / 2);
       return { ...w, floor, top: floor + w.h + 2.2 };
     }));
+    // and bigger ones all round the starting place
+    wallGarden(this.scene, [...this.wallRuns.filter((w) => w.to >= WORLD.wallZ), ...this.crossRuns.filter((w) => w.at > WORLD.wallZ - 60)]
+      .map((w) => ({ ...w, floor: 0, top: w.h + 2.2, size: 21, gap: 84 })));
     this.buildTowerLod();
   }
 

@@ -120,7 +120,7 @@ function place(w, h, ui, tc, touch) {
   const tl = Math.max(sa.l + 6 + Math.max(chat.b > ty ? chat.r : 0, bar.b > ty ? bar.r : 0), touch && !upright ? stL + stW + 8 : 0);
 
   // (without touch: the goal, and the feed under it)
-  if (!touch) { v.gt = ty + 2 * ui; ty += 96 * ui; }
+  if (!touch) { v.gt = ty + 2 * ui; ty += 122 * ui; }
 
   // ---- the right: a fifth of the way down (upright), or as high as in the video, down to the controls
   const low = touch ? Math.min(jumpTop, actTop) : h - 104 * ui;

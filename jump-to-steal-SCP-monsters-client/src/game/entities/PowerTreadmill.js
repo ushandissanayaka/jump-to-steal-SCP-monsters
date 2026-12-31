@@ -4,13 +4,14 @@
 //
 // It is built heavy, like a power machine: a thick steel plinth on hydraulic pistons, armoured side
 // rails with glowing strips, big rollers, a belt with glowing chevrons that race backwards, and a
-// tall front gantry with a screen (its level) and a glowing lightning emblem on top. Every level has
+// tall front gantry whose display is a monster's face (MonsterFace.js), another one at every level, looking
+// at the runner and out over the hub, with its level on a screen under it. Every level has
 // its own look (THEMES: Aqua, Lime, Ultraviolet, Magma, Glacier, Galaxy: the frame's and the trampoline's too) and adds more:
 //   2+  Tesla coils at the four corners, sparking lightning between them
 //   3+  spiked armour plates down the sides
 //   4+  glowing energy arches over the belt
 //   5+  fins and exhaust vents at the back
-//   6   gold everywhere, a crown on the emblem
+//   6   gold everywhere
 //
 // Lightning crackles between the coils, more often while training. An upgrade is a storm: lightning
 // strikes all round it out of the sky, a flash, and the upgrade magic in the new colours. The lightning
@@ -24,12 +25,17 @@ import { makeBillboard, FONT_TITLE } from '../util/canvasText.js';
 import { glowTexture } from '../util/textures.js';
 import { flatten } from '../util/flatten.js';
 import { UpgradeMagic } from './Treadmill.js';
+import { Voxels } from '../util/bake.js';
+import { addFace, faceMesh } from './MonsterFace.js';
 
 export const TM_MAX = 6;            // level 1 + 5 upgrades
 export const TM_TOP = 1.8;          // the belt's height (low enough to walk onto)
 const BW = 8, BL = 22;              // the belt
 const W = 16, L = 30;               // the whole deck
 const FRONT = -BL / 2 - 2;          // the front gantry (the runner faces -z)
+
+const FACE_Y = 8.5;                 // the display's lower edge
+const LABEL_Y = 24.5;
 
 const THEMES = [
   { name: 'Aqua', frame: '#12b4c8', dark: '#0a3a52', trim: '#ffffff', glow: '#3ff4ff', bolt: '#dcffff' },
@@ -69,25 +75,21 @@ function beltTexture(th) {
   return t;
 }
 
-// the gantry's screen: the level, a lightning bolt and SPEED
+// the screen under the face: the level
 function screenTexture(th, level) {
   const c = document.createElement('canvas');
-  c.width = 512; c.height = 256;
+  c.width = 512; c.height = 160;
   const g = c.getContext('2d');
-  g.fillStyle = '#05070c'; g.fillRect(0, 0, 512, 256);
-  g.strokeStyle = th.glow; g.lineWidth = 10; g.strokeRect(8, 8, 496, 240);
+  g.fillStyle = '#05070c'; g.fillRect(0, 0, 512, 160);
+  g.strokeStyle = th.glow; g.lineWidth = 10; g.strokeRect(8, 8, 496, 144);
   g.shadowColor = th.glow; g.shadowBlur = 18;
-  g.fillStyle = th.trim;
-  g.beginPath();
-  for (const [x, y] of [[96, 30], [44, 136], [84, 136], [64, 226], [146, 104], [104, 104], [132, 30]]) g.lineTo(x, y);
-  g.closePath(); g.fill();
   g.fillStyle = '#ffffff';
-  g.font = `900 92px ${FONT_TITLE}`;
+  g.font = `900 84px ${FONT_TITLE}`;
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(`LV ${level}`, 330, 100);
+  g.fillText(`LV ${level}`, 130, 84);
   g.fillStyle = th.glow;
   g.font = `900 54px ${FONT_TITLE}`;
-  g.fillText(level >= TM_MAX ? 'MAX SPEED' : 'SPEED', 330, 190);
+  g.fillText(level >= TM_MAX ? 'MAX' : 'SPEED', 356, 84);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -272,37 +274,26 @@ export class PowerTreadmill {
     }
     v.box(0, 10.4, FRONT, postX * 2 + 2, 1.6, 1.8, th.frame);
     v.box(0, 10.3, FRONT, postX * 2 + 2.2, 0.25, 1.95, TRIM).box(0, 11.9, FRONT, postX * 2 + 2.2, 0.25, 1.95, TRIM);
-    v.box(0, 5.4, FRONT, 8.4, 4.4, 0.9, th.dark, { r: 0.12 });                       // the screen's housing
+    v.box(0, 5.4, FRONT, 8.4, 5, 0.9, th.dark, { r: 0.12 });                         // the screen's housing
     ['#ff3a3a', '#ffd23a', '#3aff5a'].forEach((c, i) => v.cyl(-1.6 + i * 1.6, 4.9, FRONT + 0.6, 0.42, 0.35, c, { f: 'glow', rx: 0.5, seg: 14 }));
     v.box(0, 4.3, FRONT + 0.5, 6.4, 0.6, 1.6, steel, { ...S, rx: 0.5 });             // its console
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 3.8), new THREE.MeshBasicMaterial({ map: screenTexture(th, Lv), toneMapped: false }));
-    screen.position.set(0, 7.6, FRONT + 0.47);
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 2.4), new THREE.MeshBasicMaterial({ map: screenTexture(th, Lv), toneMapped: false }));
+    screen.position.set(0, 6.95, FRONT + 0.47);
     body.add(screen);
     const screenBack = screen.clone();
     screenBack.rotation.y = Math.PI;
     screenBack.position.z = FRONT - 0.47;
     body.add(screenBack);
 
-    // the lightning emblem over the gantry (glowing, with a halo)
-    const emblem = new THREE.Group();
-    const emMat = new THREE.MeshBasicMaterial({ color: TRIM, toneMapped: false });
-    for (const [x, y, w, h, rz] of [[0.35, 2.1, 0.7, 2.2, -0.45], [-0.1, 1.0, 1.6, 0.5, 0], [-0.4, -0.1, 0.7, 2.2, -0.45]]) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.5), emMat);
-      m.position.set(x, y, 0); m.rotation.z = rz;
-      emblem.add(m);
-    }
-    if (Lv >= TM_MAX) {   // a crown on it
-      const cm = new THREE.MeshBasicMaterial({ color: '#ffd23a', toneMapped: false });
-      for (const x of [-0.9, 0, 0.9]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.4, x ? 0.8 : 1.2, 0.4), cm); p.position.set(x, 3.9 + (x ? 0 : 0.2), 0); emblem.add(p); }
-      const band = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.4, 0.5), cm); band.position.y = 3.4; emblem.add(band);
-    }
-    emblem.position.set(0, 13.6, FRONT);
-    emblem.scale.setScalar(1.3);
-    body.add(emblem);
-    this.emblem = emblem;
+    // the display: the monster's face, towards the runner and the same the other way
+    const face = new Voxels();
+    for (const s of [1, -1]) addFace(face, Lv, { at: [0, 0, s * 0.95], out: [0, 0, s], size: 0.54, deep: 0.9, light: th.glow, horn: TRIM, edge: th.dark });
+    this.face = faceMesh(face);
+    this.face.position.set(0, FACE_Y, FRONT);
+    body.add(this.face);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowMap(), color: th.glow, ...add, opacity: 0.6 }));
-    halo.position.set(0, 15, FRONT);
-    halo.scale.setScalar(9 + Lv);
+    halo.position.set(0, FACE_Y + 6.5, FRONT);
+    halo.scale.setScalar(20 + Lv);
     body.add(halo);
     this.halo = halo;
 
@@ -373,7 +364,7 @@ export class PowerTreadmill {
       { text: `${th.name.toUpperCase()} TREADMILL`, size: 50, fill: th.trim, font: FONT_TITLE, weight: 400 },
       { text: `+${millGain(Lv)} Speed / sec`, size: 44, fill: '#5ff4ff' },
     ], 3.4);
-    this.label.position.set(0, 21, FRONT);
+    this.label.position.set(0, LABEL_Y, FRONT);
     this.group.add(this.label);
   }
 
@@ -438,9 +429,10 @@ export class PowerTreadmill {
     const Lv = this.level;
     // the belt races backwards (faster while running)
     if (this.beltTex) this.beltTex.offset.y -= dt * (0.35 + 1.6 * this.run) * (1 + 0.15 * Lv);
-    if (this.emblem) {
-      this.emblem.rotation.y = Math.sin(time * 1.2) * 0.4;
-      this.emblem.position.y = 13.6 + Math.sin(time * 2) * 0.3;
+    // the face breathes, and glares while someone runs
+    if (this.face) {
+      this.face.scale.setScalar(1 + (0.015 + 0.02 * this.run) * Math.sin(time * (2 + 5 * this.run)));
+      this.face.material.color.setScalar(0.94 + 0.06 * Math.sin(time * 3) + 0.12 * this.run);
     }
     if (this.halo) this.halo.material.opacity = 0.45 + 0.2 * Math.sin(time * 3) + 0.25 * this.run;
     this.arches.forEach((a, i) => {
@@ -462,7 +454,7 @@ export class PowerTreadmill {
     this.flashSprite.material.opacity = this.flash * 0.9;
     this.flashSprite.material.color.set(this.theme.glow);
 
-    if (this.label) this.label.position.y = 21 + Math.sin(time * 2) * 0.4;
+    if (this.label) this.label.position.y = LABEL_Y + Math.sin(time * 2) * 0.4;
     if (this.magic.length) this.magic = this.magic.filter((m) => m.update(dt, su));
   }
 

@@ -57,8 +57,9 @@ const server = http.createServer(app);
 // player's whole saved progress (the 'save' message) grows past that as they play: the server then
 // cut their connection on every save, again and again ("Reconnecting" all the time).
 const gameServer = new Server({ transport: new WebSocketTransport({ server, pingInterval: 5000, pingMaxRetries: 4, maxPayload: 256 * 1024 }) });
-// a new player goes first to a room where somebody plays ALONE, then into the FULLEST room that still has
-// a free plot (rank: see StartingPlaceRoom.onCreate). So few rooms have one player, rooms fill up to 7,
+// a new player goes first to a room where somebody plays ALONE, then to one with only TWO, then into the
+// FULLEST room that still has a free plot (rank: see StartingPlaceRoom.onCreate). So as few rooms as
+// possible have one or two players, rooms fill up to 7,
 // and a new room opens only when every room is full. Nobody already playing is ever moved.
 // (group: only players whose room is gone, after an update or a restart, send it: everyone of one room
 // comes back into one new room, each on their own plot. New players send none and may join any room)

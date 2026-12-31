@@ -1,15 +1,16 @@
 // The jump trampoline (like the video), in front of every owned pen, left of the gate beside the
 // Upgrade Jump board. It is there as soon as the player has a pen: no need to buy it.
 //
-//   A dark octagonal mat with a glowing pattern on a rim of blocks, standing on short legs, with a
-//   glowing ring round it on the ground and "+N Jump" floating over it.
+//   The mat is a monster's face lying on its back (MonsterFace.js), another one at every level: horns, ears,
+//   eyes and teeth of blocks in the level's light colour, on a glowing rim of the same shape and steel
+//   coils, with a glowing ring round it on the ground and "+N Jump" floating over it.
 //
 // It can be upgraded 5 times (levels 1 to 6). Every level has its own colours (THEMES: Aqua,
 // Lime, Ultraviolet, Magma, Glacier, Galaxy: the frame's and the treadmill's too), and the higher the level the more it shines:
-//   - the rim, legs and mat pattern glow brighter (emissive),
+//   - the rim glows brighter (emissive),
 //   - more glowing rings round it on the ground (one more at levels 3 and 5), turning,
 //   - from level 2 a column of light rises off the mat, taller every level,
-//   - from level 3 gems spin on its corners,
+//   - from level 3 gems spin round it,
 //   - sparkles float up round it, more of them every level,
 //   - Galaxy (6) drifts through its colours, blue to pink.
 // An upgrade rebuilds it in the next look with magic (rising glowing frames, light shooting up and
@@ -22,23 +23,24 @@ import * as THREE from 'three';
 import { makeBillboard, FONT_TITLE } from '../util/canvasText.js';
 import { glowTexture } from '../util/textures.js';
 import { flatten } from '../util/flatten.js';
-import { Solid, roundedBox } from '../util/solid.js';
-import { mergeSame } from '../util/mergeSame.js';
+import { Solid } from '../util/solid.js';
+import { Voxels } from '../util/bake.js';
+import { addFace, faceMesh, faceSlab } from './MonsterFace.js';
 import { UpgradeMagic } from './Treadmill.js';
 
 export const TRAMP_R = 13.5;       // the mat's radius (big: a wide mat from the start)
 export const TRAMP_TOP = 1.8;      // the mat's height (low enough to walk straight onto)
 export const TRAMP_MAX = 6;         // level 1 + 5 upgrades
 
-// rim: the rim blocks in turn, mat / pattern: the mat and the glowing lines on it, ring: the glow on
-// the ground, leg: the legs, spark: the sparkles
+// rim: the rim, then the horns; mat: the dark round the face; pattern: the face's light colour; ring: the glow on
+// the ground; spark: the sparkles
 const THEMES = [
-  { name: 'Aqua', rim: ['#12b4c8', '#ffffff', '#0e7ea8'], mat: '#06202c', pattern: '#3ff4ff', ring: '#3ff4ff', leg: '#e8fbff', spark: '#c8fcff' },
-  { name: 'Lime', rim: ['#7cd41a', '#fff23a', '#1f8a3a'], mat: '#0a2010', pattern: '#c4ff3a', ring: '#a4ff2a', leg: '#fff23a', spark: '#f0ffb0' },
-  { name: 'Ultraviolet', rim: ['#7426f2', '#ff5ad8', '#4a12b8'], mat: '#160632', pattern: '#e06aff', ring: '#c03aff', leg: '#ff8ae6', spark: '#f6c8ff' },
-  { name: 'Magma', rim: ['#3a3038', '#ff6a1a', '#ffb02a'], mat: '#160c0c', pattern: '#ff7a1e', ring: '#ff5a14', leg: '#ffb02a', spark: '#ffd49a' },
-  { name: 'Glacier', rim: ['#eaf6ff', '#5ac8ff', '#2a86e8'], mat: '#0c2a50', pattern: '#9aeaff', ring: '#6ad8ff', leg: '#ffffff', spark: '#ffffff' },
-  { name: 'Galaxy', rim: ['#1c2288', '#ff5af0', '#ffd23a', '#7a3aff', '#3ab4ff'], mat: '#0a0a34', pattern: '#ffffff', ring: '#ff5af0', leg: '#ffd23a', spark: '#ffffff', drift: true },
+  { name: 'Aqua', rim: ['#12b4c8', '#ffffff', '#0e7ea8'], mat: '#06202c', pattern: '#3ff4ff', ring: '#3ff4ff', spark: '#c8fcff' },
+  { name: 'Lime', rim: ['#7cd41a', '#fff23a', '#1f8a3a'], mat: '#0a2010', pattern: '#c4ff3a', ring: '#a4ff2a', spark: '#f0ffb0' },
+  { name: 'Ultraviolet', rim: ['#7426f2', '#ff5ad8', '#4a12b8'], mat: '#160632', pattern: '#e06aff', ring: '#c03aff', spark: '#f6c8ff' },
+  { name: 'Magma', rim: ['#3a3038', '#ff6a1a', '#ffb02a'], mat: '#160c0c', pattern: '#ff7a1e', ring: '#ff5a14', spark: '#ffd49a' },
+  { name: 'Glacier', rim: ['#eaf6ff', '#5ac8ff', '#2a86e8'], mat: '#0c2a50', pattern: '#9aeaff', ring: '#6ad8ff', spark: '#ffffff' },
+  { name: 'Galaxy', rim: ['#1c2288', '#ff5af0', '#ffd23a', '#7a3aff', '#3ab4ff'], mat: '#0a0a34', pattern: '#ffffff', ring: '#ff5af0', spark: '#ffffff', drift: true },
 ];
 export const trampTheme = (level) => THEMES[Math.max(0, Math.min(THEMES.length - 1, level - 1))];
 
@@ -54,35 +56,8 @@ export const trampFromOld = (old) => [1, 2, 2, 3, 3, 4, 4, 5, 5, 6][Math.max(1, 
 let _glow = null;
 const glowMap = () => (_glow ??= glowTexture());
 
-// the mat's top: dark, with glowing rings, spokes and a star in the middle
-function matTexture(th) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const g = c.getContext('2d'), m = 128;
-  g.fillStyle = th.mat;
-  g.fillRect(0, 0, 256, 256);
-  g.strokeStyle = th.pattern;
-  g.shadowColor = th.pattern;
-  g.shadowBlur = 10;
-  g.lineWidth = 5;
-  for (const r of [112, 78, 44]) { g.beginPath(); g.arc(m, m, r, 0, Math.PI * 2); g.stroke(); }
-  g.lineWidth = 3;
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    g.beginPath(); g.moveTo(m + Math.cos(a) * 48, m + Math.sin(a) * 48); g.lineTo(m + Math.cos(a) * 108, m + Math.sin(a) * 108); g.stroke();
-  }
-  g.fillStyle = th.pattern;
-  g.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 14 : 34;
-    g.lineTo(m + Math.cos(a) * r, m + Math.sin(a) * r);
-  }
-  g.closePath(); g.fill();
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
+const FACE_PX = 1.3;                // the face's cubes
+const FACE_MID = 11 * FACE_PX;      // (from its chin to the middle of the mat)
 
 export class Trampoline {
   // physics: to stand on (leave it out for another player's, which is only looked at)
@@ -128,55 +103,24 @@ export class Trampoline {
     const body = this.body = new THREE.Group();
     this.group.add(body);
     const add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
-    // the mat, with its glowing pattern on top
+    // the mat: the monster's face, its chin towards whoever comes up to it
     this.mat = new THREE.Group();
-    const tex = matTexture(th);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(TRAMP_R, TRAMP_R, 0.25, 8), [
-      new THREE.MeshStandardMaterial({ color: th.mat, roughness: 0.6 }),
-      new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.45 + 0.8 * shine, roughness: 0.85 }),
-      new THREE.MeshStandardMaterial({ color: th.mat }),
-    ]);
-    top.rotation.y = Math.PI / 8;
-    this.mat.add(top);
+    const face = new Voxels();
+    addFace(face, this.level, { at: [0, -0.7, -FACE_MID], up: [0, 0, 1], out: [0, 1, 0], size: FACE_PX, deep: 0.5, light: th.drift ? '#ff5af0' : th.pattern, horn: th.rim[1], edge: th.mat });
+    this.mat.add(faceMesh(face));
     this.mat.position.y = TRAMP_TOP - 0.12;
     body.add(this.mat);
-    // the rim blocks and the corner blocks, glowing more every level; the legs
-    this.rimMats = [];
-    const edge = 2 * TRAMP_R * Math.sin(Math.PI / 8);
-    // (one material a colour, so the blocks can be drawn together; on Galaxy every block drifts through
-    // the colours by itself)
-    const shared = new Map();
-    const rimMat = (col) => {
-      if (!th.drift && shared.has(col)) return shared.get(col);
-      const m = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.12 + 0.6 * shine, roughness: 0.35, metalness: 0.1 });
-      this.rimMats.push(m);
-      shared.set(col, m);
-      return m;
-    };
-    const legMat = new THREE.MeshStandardMaterial({ color: th.leg, emissive: th.leg, emissiveIntensity: 0.1 + 0.3 * shine });
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      const r = TRAMP_R * Math.cos(Math.PI / 8) + 0.9;
-      const b = new THREE.Mesh(roundedBox(edge + 0.8, 1.2 + 0.05 * L, 2, 0.45), rimMat(th.rim[i % th.rim.length]));
-      b.position.set(Math.cos(a) * r, TRAMP_TOP - 0.3, Math.sin(a) * r);
-      b.rotation.y = -a + Math.PI / 2;
-      body.add(b);
-      const ca = a + Math.PI / 8, cr = TRAMP_R + 1.1;
-      const c = new THREE.Mesh(roundedBox(2.5, 1.5 + 0.08 * L, 2.5, 0.6), rimMat(th.rim[(i + 1) % th.rim.length]));
-      c.position.set(Math.cos(ca) * cr, TRAMP_TOP - 0.25, Math.sin(ca) * cr);
-      c.rotation.y = -ca;
-      body.add(c);
-      if (this.level >= 3) {                                  // (glowing gems on the corners from level 3)
-        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.45 + 0.03 * L), new THREE.MeshBasicMaterial({ color: th.pattern }));
-        gem.position.set(Math.cos(ca) * cr, TRAMP_TOP + 1.2 + 0.03 * L, Math.sin(ca) * cr);
-        gem.userData.spin = true;
-        body.add(gem);
-      }
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, TRAMP_TOP - 0.6, 8), legMat);
-      leg.position.set(Math.cos(ca) * (cr - 0.3), (TRAMP_TOP - 0.6) / 2, Math.sin(ca) * (cr - 0.3));
-      body.add(leg);
+    // the rim under it, the same shape, glowing more every level (on Galaxy it drifts through the colours)
+    const rim = new THREE.MeshStandardMaterial({ color: th.rim[0], emissive: th.rim[0], emissiveIntensity: 0.25 + 0.6 * shine, roughness: 0.35, metalness: 0.1 });
+    this.rimMats = [rim];
+    body.add(new THREE.Mesh(faceSlab(this.level, { size: FACE_PX, y: 0.62, t: 0.42, z: -FACE_MID }), rim));
+    // glowing gems floating round it from level 3
+    if (this.level >= 3) for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + Math.PI / 8, gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.45 + 0.03 * L), new THREE.MeshBasicMaterial({ color: th.pattern }));
+      gem.position.set(Math.cos(a) * (TRAMP_R + 3), TRAMP_TOP + 1.2 + 0.03 * L, Math.sin(a) * (TRAMP_R + 3));
+      gem.userData.spin = true;
+      body.add(gem);
     }
-    mergeSame(body, body.children.filter((o) => o === this.mat || o.userData.spin));
     // the glowing rings on the ground: one, two from level 3, three from level 5 (turning, dashed)
     this.rings = [];
     const nRings = this.level >= 5 ? 3 : this.level >= 3 ? 2 : 1;
@@ -224,17 +168,12 @@ export class Trampoline {
     this.buildLabel();
   }
 
-  // its steel: a tube round the mat, springs pulling the mat tight, coils under the corners, bolts
+  // its steel: fat coil springs under the face
   buildFrame() {
-    const s = new Solid(), steel = '#b8c0cc', f = 'metal', y = TRAMP_TOP + 0.28, at = (i, r) => { const a = (i / 8) * Math.PI * 2 + Math.PI / 8; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
+    const s = new Solid();
     for (let i = 0; i < 8; i++) {
-      const A = at(i, TRAMP_R + 0.1), B = at(i + 1, TRAMP_R + 0.1), C = at(i, TRAMP_R - 1.5), D = at(i + 1, TRAMP_R - 1.5), mid = (p, q, k) => p.map((v, j) => v + (q[j] - v) * k);
-      s.rod(A, B, 0.26, steel, { f }).ball(...A, 0.36, steel, { f, seg: 10 });
-      for (let k = 1; k < 7; k++) s.rod(mid(C, D, k / 7), mid(A, B, k / 7), 0.13, k % 2 ? steel : '#8a92a2', { f, seg: 6 });
-      const [x, , z] = at(i, TRAMP_R + 0.8);
-      for (let k = 0; k < 4; k++) s.ring(x, 0.25 + k * 0.32, z, 0.95, 0.13, steel, { f, rx: Math.PI / 2, seg: 18 });
-      const [bx, , bz] = at(i, TRAMP_R + 1.1);
-      s.cyl(bx, TRAMP_TOP + 0.45 + 0.04 * this.power, bz, 0.6, 0.3, '#ffc23a', { f: 'gold', seg: 6 });
+      const a = (i / 8) * Math.PI * 2 + Math.PI / 8, x = Math.cos(a) * 9.4, z = Math.sin(a) * 9.4;
+      for (let k = 0; k < 3; k++) s.ring(x, 0.12 + k * 0.24, z, 0.95, 0.13, '#b8c0cc', { f: 'metal', rx: Math.PI / 2, seg: 14 });
     }
     return s.mesh();
   }
@@ -287,7 +226,7 @@ export class Trampoline {
     this.squash = Math.max(0, this.squash - dt * 4);
     this.pop = Math.max(0, this.pop - dt * 1.6);
     const s = this.squash;
-    this.mat.position.y = TRAMP_TOP - 0.12 - 0.6 * Math.sin(s * Math.PI);
+    this.mat.position.y = TRAMP_TOP - 0.12 - 0.35 * Math.sin(s * Math.PI);
     const pop = 1 + 0.25 * Math.sin(this.pop * Math.PI) * this.pop;
     this.body.scale.set(pop, 1 + (pop - 1) * 1.5, pop);
     // the rings turn and breathe, brighter on a bounce

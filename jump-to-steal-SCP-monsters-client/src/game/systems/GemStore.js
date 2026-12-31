@@ -9,7 +9,7 @@
 // (meta.credits) and pays for the next time, free.
 
 import { formatNumber } from '../../shared/gameData.js';
-import { GEARS, GEAR_SELL, CARRY_MORE, SPEED_PACKS, CASH_PACKS, setGemPrices } from '../../shared/shopCatalog.js';
+import { GEM_BUTTONS, GEARS, GEAR_SELL, CARRY_MORE, SPEED_PACKS, CASH_PACKS, setGemPrices } from '../../shared/shopCatalog.js';
 import { CASH_GEM_PACKS, setStoreGemPrices } from '../../shared/storeCatalog.js';
 import { bloxity } from '../../bloxity/bloxity.js';
 
@@ -18,6 +18,7 @@ const KEEP_TX = 300;
 export const gemStore = {
   // the server's messages about purchases (once the save is back in place)
   setupGems() {
+    if (!GEM_BUTTONS) return;   // (everything is bought with dollars)
     this.loadPrices();
     if (!this.net?.online) return;
     this.net.onGrant = (g) => this.takeGrant(g);
@@ -28,7 +29,7 @@ export const gemStore = {
   // what Boxity asks for each thing (asked again later while it has no answer: the server's list may
   // not be declared yet). No price is written in the game.
   async loadPrices() {
-    if (this.pricesIn) return;
+    if (this.pricesIn || !GEM_BUTTONS) return;
     const list = await bloxity.products();
     if (!list.length) return;
     this.pricesIn = true;
@@ -41,6 +42,7 @@ export const gemStore = {
   // (Running locally in development there are no Gems: it is free, with a note.)
   async payGems(sku) {
     if (this.paidSku === sku) { this.paidSku = null; return true; }
+    if (!GEM_BUTTONS) return false;
     const credits = this.meta.credits || {};
     if (credits[sku] > 0) {
       this.meta.credits = { ...credits, [sku]: credits[sku] - 1 };

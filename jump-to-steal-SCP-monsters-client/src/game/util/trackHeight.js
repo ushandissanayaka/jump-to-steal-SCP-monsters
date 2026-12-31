@@ -55,11 +55,12 @@ export const inStage1 = (z) => inStage(1, z);
 
 // How much Jump (the stat the trampoline gives) it takes to get up the wall onto stage n. A jump
 // reaches 6.56 x jumpMul² (jumpMul² = 1 + Jump / 150, up to 56: see Game.applyJump), and an edge 2 above the
-// feet can be stepped onto.
+// feet can be stepped onto. (A little over that: a real jump, frame by frame, comes out a touch lower, and
+// whoever has the Jump a stage asks for must always get up its wall.)
 export const JUMP_REACH = 6.56;
 export function climbJump(n) {
   const c = STAGE_CLIMB[n - 1] || 0;
-  return Math.max(0, Math.ceil(150 * ((c - 2) / JUMP_REACH - 1)));
+  return Math.max(0, Math.ceil(150 * (((c - 2) * 1.004 + 0.5) / JUMP_REACH - 1)));
 }
 
 // how high a jump from (y, z) has to reach to get up the ledge just ahead (0: no ledge there)
@@ -67,6 +68,15 @@ export function ledgeAhead(y, z) {
   if (!(z < WORLD.wallZ)) return 0;
   const i = stageIndexAt(z), gap = z - STAGE_UPPERS[i + 1].z, top = stageHeight(i) + LEDGE;
   return gap > 0 && gap < LEDGE_HELP && y < top ? top - y : 0;
+}
+
+// standing (at height y) at the foot of something to jump up on the way into the track: the ledge of the stage
+// you are in, or the wall onto the next one (the guide says to jump there)
+export function jumpAhead(y, z) {
+  if (!(z < WORLD.wallZ)) return false;
+  if (ledgeAhead(y, z)) return true;
+  const i = stageIndexAt(z), next = STAGE_STARTS[i + 1];
+  return next != null && z - next < LEDGE_HELP && y < stageHeight(i + 1) - 1;
 }
 
 // which stage z is in (0 = stage 1)

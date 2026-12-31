@@ -20,7 +20,7 @@ export class AudioManager {
     };
     window.addEventListener('pointerdown', unlock, true);
     window.addEventListener('keydown', unlock, true);
-    // every button (and tab, link, toggle...) in the UI makes a little horror sound: see click
+    // every button (and tab, link, toggle...) in the UI makes a drop of water: see click
     this.onButton = (e) => {
       const el = e.target.closest?.('button, [role="button"], [role="tab"], a[href], summary, select, input[type="checkbox"], input[type="radio"], input[type="range"]');
       if (!el || el.disabled) return;
@@ -61,6 +61,7 @@ export class AudioManager {
       this.noiseBuffer = this.ctx.createBuffer(1, n, n); // one second of white noise, reused
       const data = this.noiseBuffer.getChannelData(0);
       for (let i = 0; i < n; i++) data[i] = Math.random() * 2 - 1;
+      this.gold = this.makeCoin();
       this.applyVolumes();
       this.onStart?.();
     }
@@ -146,19 +147,32 @@ export class AudioManager {
 
   // ---------------------------------------------------------------- the game's sounds
 
-  // Every button: a knock on old wood in an empty house, one crooked tooth of a music box over it (two
-  // notes that do not belong together), and a breath of something behind you dying away in the dark.
-  // The knock is there at once, so a button still feels quick. Never twice quite the same.
+  // Every button: a drop of water falling into a still pool in a cave. The tick of it touching the water,
+  // the bubble it traps singing upwards ("bloop"), and a smaller drop thrown up by it falling back in.
+  // It starts at once, so a button still feels quick. Never twice quite the same.
   click() {
     if (!this.ready) return;
-    const k = 0.92 + Math.random() * 0.16, f = midiHz([74, 77, 80, 81, 73][Math.floor(Math.random() * 5)]) * (0.995 + Math.random() * 0.01);
-    this.noise(0.012, { type: 'bandpass', freq: 2300 * k, q: 1.2, vol: 0.6, attack: 0.001 });
-    this.tone(330 * k, 0.13, { type: 'triangle', f2: 150 * k, vol: 0.8, attack: 0.001, wet: 0.5 });
-    this.tone(118 * k, 0.2, { f2: 62, vol: 0.7, attack: 0.002, wet: 0.3 });
-    this.tone(f, 0.55, { vol: 0.24, attack: 0.002, at: 0.022, wet: 0.9 });
-    this.tone(f * 2.756, 0.14, { vol: 0.07, attack: 0.001, at: 0.022, wet: 0.9 });
-    this.tone(f * 1.0595, 0.45, { vol: 0.12, attack: 0.004, at: 0.05, wet: 0.9 });
-    this.noise(0.38, { type: 'bandpass', freq: 1500 * k, freq2: 420, q: 5, vol: 0.4, attack: 0.09, at: 0.03 });
+    const k = 0.88 + Math.random() * 0.28, second = 0.085 + Math.random() * 0.03;
+    this.noise(0.012, { type: 'highpass', freq: 3800, vol: 0.12, attack: 0.001 });
+    this.drip(0, 440 * k, 1350 * k, 0.085, 0.52, 0.034);
+    this.drip(second, 900 * k, 2100 * k, 0.05, 0.24, 0.018);
+    this.drip(second + 0.075, 1350 * k, 2700 * k, 0.035, 0.1, 0.012);
+  }
+
+  // one bubble under water: its pitch climbs from f to f2 in `rise` seconds while it rings away (fade)
+  drip(at, f, f2, rise, vol, fade) {
+    const t = this.ctx.currentTime + at, o = this.ctx.createOscillator(), g = this.ctx.createGain(), w = this.ctx.createGain();
+    o.frequency.setValueAtTime(f, t);
+    o.frequency.exponentialRampToValueAtTime(f2, t + rise);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.004);
+    g.gain.setTargetAtTime(vol * 0.75, t + 0.004, rise * 0.4);
+    g.gain.setTargetAtTime(0, t + rise * 0.7, fade);
+    w.gain.value = 0.7;
+    o.connect(g).connect(this.sfx);
+    g.connect(w).connect(this.caveIn);
+    o.start(t);
+    o.stop(t + rise + fade * 7);
   }
 
   // a place to the left or the right (p: -1 .. 1) that sounds can be sent to; gone after a while
@@ -334,13 +348,35 @@ export class AudioManager {
     });
   }
 
-  // one gold coin landing on others: a bright metal ring (its overtones are not in tune with each
-  // other: that is what makes metal sound like metal), touching twice. k: pitch
+  // One gold coin landing on others, worked out once and then only played (so a shower of them costs a
+  // weak phone nothing): a bright metal ring (its overtones are not in tune with each other: that is what
+  // makes metal sound like metal), touching twice.
+  makeCoin() {
+    const sr = this.ctx.sampleRate, n = Math.round(sr * 0.5), b = this.ctx.createBuffer(1, n, sr), d = b.getChannelData(0);
+    const ring = [[1568, 0.3, 11], [3150, 1, 13], [4630, 0.75, 17], [6580, 0.4, 26], [8900, 0.2, 40]];
+    let top = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr, t2 = t - 0.036;
+      let v = (Math.random() - 0.5) * 1.4 * Math.exp(-t * 420);
+      for (const [f, a, k] of ring) { v += a * Math.sin(6.2832 * f * t) * Math.exp(-t * k); if (t2 > 0) v += a * 0.55 * Math.sin(6.2832 * f * 1.06 * t2) * Math.exp(-t2 * k * 1.5); }
+      d[i] = v * Math.min(1, t / 0.0006) * Math.min(1, (n - i) / (sr * 0.03));
+      top = Math.max(top, Math.abs(d[i]));
+    }
+    for (let i = 0; i < n; i++) d[i] /= top;
+    return b;
+  }
+
+  // k: pitch
   coinHit(at = 0, k = 1, vol = 1, wet = 0.25) {
-    const f = 3150 * k;
-    for (const [r, v, d] of [[1, 0.075, 0.26], [1.47, 0.055, 0.2], [2.09, 0.03, 0.12]]) this.tone(f * r, d, { vol: v * vol, attack: 0.001, at, wet });
-    this.tone(f * 1.06, 0.12, { vol: 0.045 * vol, attack: 0.001, at: at + 0.035, wet });
-    this.noise(0.014, { type: 'highpass', freq: 7000, vol: 0.05 * vol, attack: 0.001, at });
+    if (!this.ready) return;
+    const t = this.ctx.currentTime + at, src = this.ctx.createBufferSource(), g = this.ctx.createGain(), w = this.ctx.createGain();
+    src.buffer = this.gold;
+    src.playbackRate.value = k;
+    g.gain.value = 0.2 * vol;
+    w.gain.value = wet;
+    src.connect(g).connect(this.sfx);
+    g.connect(w).connect(this.caveIn);
+    src.start(t);
   }
 
   // money: a coin or two dropping into your pocket (big: a handful)
@@ -383,10 +419,10 @@ export class AudioManager {
     this.tone(280, 0.16, { f2: 640, vol: 0.12 });
   }
 
-  // a popup opening: something rising up out of the dark
+  // a popup opening: something rising up out of the dark (softly, under the button's drop of water)
   pop() {
-    this.tone(196, 0.16, { type: 'triangle', f2: 415, vol: 0.36, attack: 0.02, wet: 0.6 });
-    this.noise(0.18, { type: 'bandpass', freq: 500, freq2: 1900, q: 3, vol: 0.25, attack: 0.1 });
+    this.tone(196, 0.16, { type: 'triangle', f2: 415, vol: 0.2, attack: 0.02, wet: 0.6 });
+    this.noise(0.18, { type: 'bandpass', freq: 500, freq2: 1900, q: 3, vol: 0.13, attack: 0.1 });
   }
 
   // A guardian smashing the ground: a deep boom like thunder close by, a crack splitting the
@@ -423,37 +459,33 @@ export class AudioManager {
     this.noise(0.6, { type: 'bandpass', freq: 600, freq2: 2600, q: 1, vol: 0.18, at: 0.06 });
   }
 
-  // An upgrade: gold coins being collected. A handful is scooped up, they pour into a chest faster and
-  // higher, the last few drop in one by one, the lid falls shut, and a dark little chime rises after it
-  // (in D minor, the key of the music, so the two always fit). big: more coins, a longer chime.
+  // An upgrade: gold coins being collected. They fly in one after another, faster and faster, every coin a
+  // step higher (in D minor, the key of the music, so the two always fit), then a big "cha-ching!" and the
+  // last few settling on the pile. big: more coins, a richer ching.
   upgrade(big = false) {
     if (!this.ready) return;
     // (several bought in one go: one full sound, a coin for each of the others)
     const now = this.ctx.currentTime;
     if (now - (this.upgradeAt ?? -9) < 0.35) { this.coin(); return; }
     this.upgradeAt = now;
-    this.hush(big ? 1.7 : 1.3);
+    this.hush(big ? 1.7 : 1.2);
+    const steps = big ? [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24, 27, 29] : [0, 3, 7, 10, 12, 15, 19, 22, 24], n = steps.length;
     let t = 0;
-    const n = big ? 20 : 13;
-    this.noise(0.22, { type: 'bandpass', freq: 5200, freq2: 8200, q: 1.2, vol: 0.1, attack: 0.05 });   // (the scoop)
-    for (let i = 0; i < n; i++) {
-      this.coinHit(t, 0.8 * 2 ** ((i / (n - 1)) * 0.8) * (0.97 + Math.random() * 0.06), 1.5 + (i / n) * 0.8);
-      t += Math.max(0.032, 0.085 - i * 0.008) * (0.85 + Math.random() * 0.3);
-    }
-    [0.07, 0.17, 0.3].forEach((d, i) => this.coinHit(t + d, 1.36 - i * 0.14, 1.7 - i * 0.3, 0.5));   // (the last ones)
-    t += 0.2;
-    const chime = big ? [74, 77, 81, 86, 89] : [74, 77, 81, 86];
-    this.tone(105, 0.3, { f2: 55, vol: 0.4, attack: 0.003, at: t, wet: 0.3 });                             // (the lid)
-    this.noise(0.05, { type: 'lowpass', freq: 900, vol: 0.25, attack: 0.001, at: t });
-    chime.forEach((m, i) => {
-      const last = i === chime.length - 1, at = t + i * 0.062;
-      this.tone(midiHz(m), last ? 1.1 : 0.4, { type: 'triangle', vol: 0.1, attack: 0.003, at, wet: 0.6 });
-      this.tone(midiHz(m + 12), last ? 0.9 : 0.25, { vol: 0.04, attack: 0.002, at, wet: 0.5 });
-      this.tone(midiHz(m) * 2.756, 0.14, { vol: 0.03, attack: 0.001, at, wet: 0.5 });
+    steps.forEach((s, i) => {
+      const k = 0.56 * 2 ** (s / 12);
+      this.coinHit(t, k, 1.5 + (i / n) * 0.5);
+      if (i % 3 === 1) this.coinHit(t + 0.02, k * 1.19, 0.6);   // (two at once now and then)
+      this.tone(midiHz(74 + s), 0.11, { type: 'triangle', vol: 0.13, attack: 0.002, at: t, wet: 0.3 });
+      t += Math.max(0.045, 0.09 - i * 0.006);
     });
-    const end = t + chime.length * 0.062;
-    if (big) for (const m of [74, 77, 81]) this.tone(midiHz(m), 0.9, { type: 'triangle', vol: 0.05, attack: 0.02, at: end, wet: 0.5 });
-    for (let i = 0; i < (big ? 7 : 4); i++) this.tone(midiHz([98, 101, 105, 110][i % 4]) * (1 + Math.random() * 0.01), 0.16, { vol: 0.03, attack: 0.001, at: end + 0.06 + i * 0.06, wet: 0.7 });
+    t += 0.05;
+    // cha-ching!
+    this.coinHit(t, 0.84, 2.2, 0.5);
+    this.coinHit(t + 0.085, 1.12, 2.6, 0.7);
+    this.tone(midiHz(93), 0.1, { type: 'triangle', vol: 0.16, attack: 0.002, at: t, wet: 0.4 });
+    for (const [m, v] of big ? [[98, 0.17], [93, 0.08], [89, 0.08], [86, 0.08]] : [[98, 0.17], [93, 0.06]]) this.tone(midiHz(m), big ? 1 : 0.7, { type: 'triangle', vol: v, attack: 0.002, at: t + 0.085, wet: 0.6 });
+    // the pile settling
+    for (let i = 0, at = t + 0.24; i < (big ? 7 : 4); i++) { this.coinHit(at, 0.8 + Math.random() * 0.5, 0.9 - i * 0.1, 0.5); at += 0.05 + i * 0.022 + Math.random() * 0.03; }
   }
 
   // Something was paid for: the coins are heard whatever it was. (Called as the cash goes; when the

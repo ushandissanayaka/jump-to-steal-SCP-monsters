@@ -52,6 +52,7 @@ export function HudGoal({ guide }) {
       {guide?.text && (
         <div className="vh-how">{guide.of ? <b>{guide.step}/{guide.of}</b> : null}<span>{guide.text}</span></div>
       )}
+      {guide?.bar != null && <div className="vh-prog" aria-hidden="true"><i style={{ transform: `scaleX(${guide.bar})` }} /></div>}
     </div>
   );
 }

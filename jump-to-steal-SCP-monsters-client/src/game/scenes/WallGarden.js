@@ -1,4 +1,4 @@
-// What grows along the grass tops of the track's walls: tufts of long grass and big spotted mushrooms standing
+// What grows along the grass tops of the walls, the track's and the starting place's: tufts of long grass and big spotted mushrooms standing
 // together in twos and threes. One mesh for each stretch of wall, in sight as far off as the walls.
 
 import * as THREE from 'three';
@@ -47,15 +47,16 @@ function tuft(list, x, y, z, s, rnd) {
 }
 
 let mat = null;
-// walls: the stretches of wall along z, [{ from, to, at, top, floor, t }]; top: the grass's height, floor: the track's beside it
+// walls: the stretches of wall along z (along: along x), [{ from, to, at, top, floor, t }]; top: the grass's height,
+// floor: the ground's beside it; size: how tall the smallest big mushroom is, gap: from one group to the next
 export function wallGarden(scene, walls) {
   mat ??= misty(new THREE.MeshLambertMaterial({ vertexColors: true }));
   let seed = 4321, n = 0;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (const { from, to, at, top, floor, t } of walls) {
-    const list = [], len = to - from, groups = Math.max(1, Math.round(len / 62));
+  for (const { from, to, at: line, top, floor, t, along, size = 14, gap = 62 } of walls) {
+    const list = [], len = to - from, groups = Math.max(1, Math.round(len / gap)), at = along ? -line : line;
     for (let g = 0; g < groups; g++) {
-      const mid = from + (len * (g + 0.5 + (rnd() - 0.5) * 0.3)) / groups, big = 14 + rnd() * 6, side = rnd() < 0.5 ? 1 : -1;
+      const mid = from + (len * (g + 0.5 + (rnd() - 0.5) * 0.3)) / groups, big = size * (1 + rnd() * 0.43), side = rnd() < 0.5 ? 1 : -1;
       const sizes = n++ % 2 ? [big, big * 0.62, big * 0.46] : [big, big * 0.66];   // (three together, then two ...)
       sizes.forEach((h, i) => {
         const z = mid + (i === 0 ? 0 : (i === 1 ? side : -side) * (big * 0.34 + h * 0.4));
@@ -65,7 +66,9 @@ export function wallGarden(scene, walls) {
     }
     for (let z = from + 2; z < to - 1; z += 4.5 + rnd() * 5) for (const s of [-1, 1]) tuft(list, at + s * (t / 2 - 0.4 - rnd() * 2.5), top - 0.1, z + rnd() * 2, 0.8 + rnd() * 0.5, rnd);
     for (const g of list) g.deleteAttribute('uv');
-    const geo = mergeGeometries(list), p = geo.getAttribute('position'), up = new Float32Array(p.count);
+    const geo = mergeGeometries(list);
+    if (along) geo.rotateY(Math.PI / 2);   // (made along z, then turned along x)
+    const p = geo.getAttribute('position'), up = new Float32Array(p.count);
     for (let i = 0; i < up.length; i++) up[i] = p.getY(i) - floor;
     geo.setAttribute('aUp', new THREE.BufferAttribute(up, 1));
     const m = new THREE.Mesh(geo, mat);

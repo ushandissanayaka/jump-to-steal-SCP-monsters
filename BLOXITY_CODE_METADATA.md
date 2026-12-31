@@ -16,9 +16,11 @@ adScreens: [lobby, panel, gameplay]  # banners only while the game loads (lobby)
 notApplicable:
   deathScreen: Nobody dies. A guardian catching a thief throws them back and the box returns to its place; they keep playing at once (no death, no respawn wait). The developer also wants no ads outside loading.
   videoItems: The developer wants ads only while the game loads, so nothing is earned by watching a video.
+  gameStore: Everything is bought with the dollars earned in the game; the developer wants no paid coin in it.
   rewardedAds: The game has no rewards earned by watching an ad (the developer wants ads only while loading).
 features: [emotes, walks]
-store: true
+store: false
+rewards: false
 badges: true
 videoItems: false
 gameEvents: [coinsMultiplier, jumpMultiplier, moveSpeed, jumpPower]
@@ -40,15 +42,14 @@ gameEvents: [coinsMultiplier, jumpMultiplier, moveSpeed, jumpPower]
   the server from its own state (`jump-to-steal-SCP-monsters-server/src/game/leaderboardReporter.js`).
 - **Identity:** the profile card at the top right shows the signed-in player's Boxity picture and name; a guest
   gets the Bloxity base character's picture and a random name (Boxity's guest name, or one made once and kept in
-  the browser). Next to it: the connection (signal bars + ping), the sound on/off (Boxity's master volume) and
-  Gems. The game draws no Log in / Log out (Boxity's toolbar does). The server trusts only the verified token
+  the browser). Next to it: the connection (signal bars + ping) and the sound on/off (Boxity's master volume). The game draws no Log in / Log out (Boxity's toolbar does). The server trusts only the verified token
   (`/v1/auth/game-token/verify`); guests get a server-made `guest_` id, and their progress moves into the account
   on first sign-in (`carriedFrom`). Inside Boxity the game waits for the portal's first answer before it joins
   (`waitForUser`), so a signed-in player never joins as a guest first.
 - **Rooms:** one room = one lobby with 7 pens (in one row along the safe zone) and the 10-stage track, `maxClients` 7. Joins go through the Boxity
   matchmaker (`Legion.SDK.net.resolveEndpoint`, a new Client per resolve, retries with backoff); `?roomId=` joins
   that room (its pod resolved first). On Boxity a player always goes to the server the
-  matchmaker sent them to (`joinOrCreate`): first a room where somebody plays alone, then the fullest open one, then a
+  matchmaker sent them to (`joinOrCreate`): first a room with one player, then one with two, then the fullest open one, then a
   new one (`rank` in `StartingPlaceRoom.onCreate`; nobody already playing is ever moved): the matchmaker keeps parties and
   invited friends together, so the game never picks a room on another server; a player who signs in while playing rejoins the same room by its known address (an empty
   room stays open 30 s for that). The "move to a busier room" offer exists only on a local server. Rooms are reported to "Open Rooms". No limit on players in the game: a full room
@@ -81,15 +82,11 @@ gameEvents: [coinsMultiplier, jumpMultiplier, moveSpeed, jumpPower]
 - **Emotes / Reset Character / chat:** `play_emote` plays on the local character and is relayed to the room
   ('emote' message); `respawn_request` sends the player back to the start (a carried box returns to its spot);
   chat messages show as bubbles over the sender.
-- **Gems (Boxity Game Store):** the server declares the 17 products in `src/shared/storeProducts.js` (prices live only there;
-  the client shows what `gems.getProducts()` answers, and "Buy" until it has), collects paid purchases on join, right after a purchase
-  ('store:collect') and every 15 s, and confirms them (`src/game/store.js`). A purchase is handed to the player's game
-  ('grant'), which applies it and saves with the transactionId in the same save (`save.meta.tx`); only when that save is in
-  the database is it confirmed, so each one is given exactly once. One that cannot be used yet is kept as a credit
-  (`save.meta.credits`). The older purchase webhook still works: its grants wait in the database and go the same way.
-  On Boxity hosting it answers 403 unless `LEGION_WEBHOOK_SECRET` is set (without a secret anybody could post a purchase).
+- **No Gems (developer's choice):** everything is bought with the player's own dollars. Nothing is declared to the
+  Game Store, the purchase webhook refuses (403) and the client shows no Gem button. The code is still there behind two
+  switches: `SELL_FOR_GEMS` (server, `src/shared/storeProducts.js`) and `GEM_BUTTONS` (client, `src/shared/shopCatalog.js`).
 - **Game Ribbons (achievements):** 15 badges declared, checked against `profile.achievements` and awarded by the server
-  (`src/game/badges.js`). Boxity draws the popup and keeps them on the player's profile.
+  (`src/game/badges.js`), each with its own picture (`jump-to-steal-SCP-monsters-client/public/badges`). Boxity draws the popup and keeps them on the player's profile.
 - **Environments:** every Boxity URL comes from `src/bloxity/boxityEnv.js` (client) and `src/env.js` (server).
 - **Settings:** volumes, graphics quality, camera sensitivity, show FPS and chat (bubbles off) all follow Boxity's menu.
 - **Keys:** P is never used (Boxity's pause menu); Plot Mode is B. No fullscreen button of our own.
