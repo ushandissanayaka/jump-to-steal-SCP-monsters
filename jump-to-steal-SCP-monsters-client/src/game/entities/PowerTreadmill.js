@@ -287,7 +287,7 @@ export class PowerTreadmill {
 
     // the display: the monster's face, towards the runner and the same the other way
     const face = new Voxels();
-    for (const s of [1, -1]) addFace(face, Lv, { at: [0, 0, s * 0.95], out: [0, 0, s], size: 0.54, deep: 0.9, light: th.glow, horn: TRIM, edge: th.dark });
+    for (const s of [1, -1]) addFace(face, Lv, { at: [0, 0, s * 0.95], out: [0, 0, s], size: 0.54, deep: 0.8, lite: this.lite, light: th.glow, horn: TRIM, edge: th.dark });
     this.face = faceMesh(face);
     this.face.position.set(0, FACE_Y, FRONT);
     body.add(this.face);
