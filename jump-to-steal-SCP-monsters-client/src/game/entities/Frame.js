@@ -14,6 +14,10 @@
 //             Highlight lines run up those pillars in the level's glow colour, with a wave of light
 //             climbing them (PillarLines.js); every level adds more of them.
 //
+// From the first upgrade on a great monster's face (MonsterFace.js) looks out from the front of the top
+// floor, in the level's light colour: with every upgrade another one, a floor higher (it falls out of the sky
+// with the new floor). It is one mesh of its own.
+//
 // Every upgrade also pushes the back of the plot (its back fence too) further out, for more room: a
 // third row of stages comes with the first upgrade and a fourth with the third, on every floor.
 // On an upgrade everything on the stages (eggs and characters) is laid out again in the order it was
@@ -39,11 +43,13 @@ import { canvasTexture } from '../util/canvasText.js';
 import { PLOT, formatNumber, plotToWorld, plotToLocal, plotRect } from '../../shared/gameData.js';
 import { drawOutlinedText, FONT_TITLE } from '../util/canvasText.js';
 import { pillarLines } from './PillarLines.js';
+import { addFace, headMesh } from './MonsterFace.js';
 
 export const FLOOR_H = 54;     // floor to floor: tall enough for a stage-10 character (~30) floating on their stage under its plate
 export const FLOOR_CAP = 8;    // boxes / countries on one floor (its eight slots): when it is full the next floor is needed
 export const PED_H = 3.2;      // the glass stages' height (the boxes and countries stand on top)
 const W = PLOT.width;
+const HEAD_PX = (level) => 2.4 + 0.15 * level;   // the cubes of the monster's face over the gate (24 across: 60 to 75 wide)
 export const BACK_STEP = 18;   // how much further back the plot reaches with every upgrade
 // the most: right up to the hub's south wall and no further (the back fence, the railings and the
 // level-5 roof's overhang, 3 past the fence, all stay inside the wall's inner face)
@@ -223,6 +229,7 @@ export class Frame {
     }
     // the meshes
     if (this.solid) { this.root.remove(this.solid, this.glow); this.solid.geometry.dispose(); this.glow.geometry.dispose(); this.glow.material.dispose(); }
+    this.dropHead();
     this.endDrop();
     if (this.landed) { this.removeSlab(this.landed); this.landed = null; }   // (the last upgrade's slab: rebuilt below)
     const v = new Voxels(), g = new Voxels();
@@ -242,10 +249,11 @@ export class Frame {
     this.glow = new THREE.Mesh(g.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true }));
     this.root.add(this.solid, this.glow);
     this.haloMat.color.set(def.glow);
+    if (nFloors > 1 && dropK < 0) this.root.add((this.head = this.buildHead(look, (nFloors - 1) * FLOOR_H)));
     if (dropK > 0) {
       // the new slab, built round y 0, starts high above its place and falls onto the pillars
       const group = new THREE.Group();
-      group.add(dv.mesh(), new THREE.Mesh(dg.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true })));
+      group.add(dv.mesh(), new THREE.Mesh(dg.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true })), this.buildHead(look, 0));   // (the monster's face comes down with it)
       const at = dropK * FLOOR_H, from = 140;
       group.position.y = at + from;
       this.root.add(group);
@@ -517,6 +525,23 @@ export class Frame {
     rail(x0, z0, x0, z1); rail(x1, z0, x1, z1); rail(x0, z1, x1, z1);
   }
 
+  // the monster's face in front of the top floor (y: that floor's top as built), looking out over the gate
+  // and, the same, in at the floor
+  buildHead(def, y) {
+    const g = new Voxels();
+    const z = this.fz - this.D / 2 - (this.level >= 5 ? 5 : 0.8),   // (level 5: in front of the roof's edge)
+      look = { size: HEAD_PX(this.level), light: def.glow, horn: def.line2 || def.trim, edge: def.edge };
+    addFace(g, this.level + 1, { ...look, at: [this.cx, y - 2, z], out: [0, 0, -1] });
+    addFace(g, this.level + 1, { ...look, at: [this.cx, y - 2, z], out: [0, 0, 1], deep: 0.4 });
+    return headMesh(g);
+  }
+  dropHead() {
+    if (!this.head) return;
+    this.root.remove(this.head);
+    this.head.geometry.dispose();
+    this.head = null;
+  }
+
   // a ladder against the back, up through the hole in the floor above
   buildLadder(v, g, def, lw) {
     const l = { ...lw, x: lw.lx, z: lw.lz };   // (built in the plot's units)
@@ -666,6 +691,7 @@ export class Frame {
     if (this.landed) { this.removeSlab(this.landed); this.landed = null; }
     if (this.solid) { this.root.remove(this.solid, this.glow); this.solid.geometry.dispose(); this.glow.geometry.dispose(); this.glow.material.dispose(); }
     this.dropLines();
+    this.dropHead();
     for (const h of this.halos) this.scene.remove(h);
     this.halos = [];
     this.disposeLabels();

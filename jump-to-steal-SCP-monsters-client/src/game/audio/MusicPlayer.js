@@ -1,13 +1,13 @@
 // The background music: the game's own two tunes, made by tools/makeMusic.mjs (the notes are there):
-// "The Haunted Music Box" (slow horror) normally, "It Follows" while a protector is after you. They are finished
+// "Monster Heist" (fast and sneaky) normally, "Containment Breach" (faster still) while a guardian is after you. They are finished
 // sound files, so playing them costs a phone next to nothing. Switching fades one out and the other
 // in; the main theme then carries on from where it was. Each repeats without a gap: its file has a bit
 // of the tune before its start and after its end, and the middle is looped (exactly `length` long).
 
 const BASE = import.meta.env.BASE_URL || './';
 const SONGS = {
-  lobby: { file: 'audio/haunted-box.mp3', length: 72.72728 },
-  chase: { file: 'audio/it-follows.mp3', length: 21.81819 },
+  lobby: { file: 'audio/monster-heist.mp3', length: 64 },
+  chase: { file: 'audio/breach.mp3', length: 21.33333 },
 };
 const LEAD_IN = 0.48;       // where the tune starts in its file
 const LOOP_FROM = 0.3;

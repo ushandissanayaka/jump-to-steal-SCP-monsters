@@ -64,9 +64,9 @@ export async function listRooms() {
   return (data.rooms || []).map((r) => ({ id: r.id, clients: Number(r.players) || 0, max: Number(r.maxPlayers) || PLOT_COUNT, locked: !!r.locked, private: r.type === 'private' }));
 }
 
-// the rooms a player can walk into (public, a free plot, somebody already playing): somebody alone first, then the
-// fullest (the same order as the server's: see its index.js)
-const rank = (r) => (r.clients === 1 ? r.max + 1 : r.clients);
+// the rooms a player can walk into (public, a free plot, somebody already playing): one player first,
+// then two, then the fullest (the same order as the server's: see its index.js)
+const rank = (r) => (r.clients === 1 || r.clients === 2 ? r.max + 3 - r.clients : r.clients);
 export function roomsWithSpace(rooms, except = null) {
   return rooms
     .filter((r) => r.id !== except && !r.locked && !r.private && r.clients > 0 && r.clients < r.max)

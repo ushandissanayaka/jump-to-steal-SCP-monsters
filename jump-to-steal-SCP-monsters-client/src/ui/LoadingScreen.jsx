@@ -50,8 +50,8 @@ function useLite(showing, troubled) {
   return slow || troubled;
 }
 
-const BG = './loading/steal.jpg';
-const ICON = './loading/steal-icon.jpg';
+const BG = './loading/monsters.jpg';
+const ICON = './loading/monsters-icon.jpg';
 const FADE_MS = 700;
 
 // seconds until the next automatic try, counting down
@@ -108,8 +108,9 @@ export default function LoadingScreen() {
         ) : (
           <>
             <div className="loading-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-              <i style={{ width: `${pct}%` }} />
+              <i style={{ transform: `scaleX(${pct / 100})` }} />
             </div>
+            <p className="loading-pct">{pct}%</p>
             <div className="loading-dots"><i /><i /><i /></div>
           </>
         )}

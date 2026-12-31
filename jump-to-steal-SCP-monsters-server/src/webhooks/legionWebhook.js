@@ -7,6 +7,7 @@
 import express from 'express';
 import { HOSTED } from '../env.js';
 import { recordGrant } from '../game/profiles.js';
+import { SELL_FOR_GEMS } from '../shared/storeProducts.js';
 
 const listeners = new Set();
 export function onGrantRecorded(fn) {
@@ -18,6 +19,8 @@ export function legionWebhookRouter() {
   const router = express.Router();
 
   router.post('/legion', express.json({ limit: '32kb' }), async (req, res) => {
+    // (nothing is sold for Gems: refused, so Boxity gives the Gems back)
+    if (!SELL_FOR_GEMS) return res.status(403).json({ ok: false, error: 'not_for_sale' });
     const secret = process.env.LEGION_WEBHOOK_SECRET;
     // On Boxity hosting purchases come through the Game Store (game/store.js). Without a secret anybody
     // could post one here and get it for free, so then this door is shut (Boxity gives the Gems back).

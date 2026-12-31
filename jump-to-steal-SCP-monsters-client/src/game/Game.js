@@ -51,6 +51,8 @@ const FIRST_BOX_SECONDS = 30; // the first box you place opens after this long
 const GUIDE_REACH = 310;      // how far ahead the guide arrows' way is planned
 const TUT_JUMP_SECONDS = 15;  // the tutorial's time on the trampoline
 const TUT_MILL_SECONDS = 15;  // the tutorial's time on the treadmill
+const TUT_VERSION = 3;        // (a save from an older guide is shown the new one from its first step)
+const TRAIN_SECONDS = 30;     // after a box is put down: at most this long training for the next stage, then back to the track
 // the tutorial's tour of every shop in the lobby, down the shorter side first (see tourStop): walk up to
 // each (its window opens), look, close it, and the arrows go on; the Invite Friends stage is kept for
 // the end (last), and after it comes the treadmill
@@ -80,7 +82,7 @@ const eggName = (tier) => `${tier.block || tier.name} ${tier.box ? 'Lucky Block'
 import { Guardian } from './entities/Guardian.js';
 import { CountryGuardian } from './entities/CountryGuardian.js';
 import { BlockGuardian } from './entities/BlockGuardian.js';
-import { climbJump, stageIndexAt, trackY } from './util/trackHeight.js';
+import { climbJump, jumpAhead, stageIndexAt, trackY } from './util/trackHeight.js';
 import { planPath } from './util/guidePath.js';
 import { GroundMap } from './util/groundMap.js';
 import { tickPillarLines } from './entities/PillarLines.js';
@@ -112,7 +114,7 @@ import {
 } from '../shared/storeCatalog.js';
 import { luckOf } from '../ui/vid/VidUI.jsx';
 import { heroArtRenderer } from './util/heroArt.js';
-import { GEARS, GEAR_SELL, COIL_BOUNCES, JUMP_UPS, JUMP_MAX, jumpUpPrice, SPEED_UP_GEMS, speedUpAdd, speedUpPrice, UP_BULK, runPace, PASS_COIL, jumpBulkPrice, speedBulk, offlineDoublePrice, growAllPrice, CARRY_UPS, ICE_SKATES, carryCapOf, gradeOf, GEMS_START, RAID_WHEEL } from '../shared/shopCatalog.js';
+import { GEM_BUTTONS, GEARS, GEAR_SELL, COIL_BOUNCES, JUMP_UPS, JUMP_MAX, jumpUpPrice, SPEED_UP_GEMS, speedUpAdd, speedUpPrice, UP_BULK, runPace, PASS_COIL, jumpBulkPrice, speedBulk, offlineDoublePrice, growAllPrice, CARRY_UPS, ICE_SKATES, carryCapOf, gradeOf, GEMS_START, RAID_WHEEL } from '../shared/shopCatalog.js';
 import { MUTATIONS, MUT_MULT, rollMutation } from '../shared/storeCatalog.js';
 import { moneyPassMult, rebirthSkipPrice, skinById, WORLD_BLOCKS } from '../shared/worldCatalog.js';
 import { blockOdds, pickFrom } from './util/blockOdds.js';
@@ -160,8 +162,8 @@ export class Game {
 
   async start() {
     const ui = this.ui;
-    // all the sound: effects (a water drop on every button), the music (the New Year theme; a faster one
-    // while a protector chases you) and the protectors' shouts, following Boxity's volume settings
+    // all the sound: effects (a water drop on every button), the music (a fast, sneaky tune; a faster
+    // one while a guardian chases you) and the guardians growling in their own language, following Boxity's volume settings
     this.audio = new AudioManager();
     this.music = new MusicPlayer(this.audio);
     this.voice = new ProtectorVoice(this.audio);
@@ -170,7 +172,16 @@ export class Game {
     // Boxity can start an ad on its own at any time, while the game loads too: everything stands still
     // and goes quiet until it ends (one already running is told at once)
     this.offAdBreak = bloxity.onAdBreak((on) => { this.adBreak = on; this.audio?.setPaused(on); if (on) this.voice?.stop(); if (!on) this.clock.getDelta(); });
-    ui.set({ phase: 'loading', loading: { text: 'Loading fonts', progress: 0.1 } });
+    ui.set({ phase: 'loading', loading: { text: 'Loading fonts', progress: 0.05 } });
+    // The loading page follows what is really done: each thing that arrives moves the line on (never
+    // back), and before each heavy piece of building the page gets a moment to show the new step.
+    let arrived = 0.05;
+    const arrives = (thing, share) => thing.then((v) => { arrived += share; ui.set({ loading: { ...ui.get().loading, progress: Math.max(ui.get().loading?.progress || 0, arrived) } }); return v; });
+    const stage = async (text, progress) => {
+      ui.set({ loading: { text, progress } });
+      // (a hidden tab draws no frames: it goes on by the timer)
+      await new Promise((r) => { const t = setTimeout(r, 120); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); r(); }, 0)); });
+    };
     warmHudIcons();
     bloxity.loadingStart();
     // Boxity's own loading page says what we are doing too
@@ -179,7 +190,7 @@ export class Game {
     bloxity.adScreen('lobby');   // ads only while the game loads (see bloxity.js AD_SCREENS)
     // the fonts, the Bloxity character model, and the player (and their avatar) from the SDK handshake
     // (at most 12 s: on a very slow connection the game starts and the character comes in when it is here)
-    const assets = Promise.race([Promise.all([loadFonts(), preloadAvatar()]), new Promise((r) => setTimeout(r, 12_000))]);
+    const assets = Promise.race([Promise.all([arrives(loadFonts(), 0.08), arrives(preloadAvatar(), 0.1)]), new Promise((r) => setTimeout(r, 12_000))]);
     loadEmotes();   // (Boxity's emotes, for its picker: see onPlayerEvent below)
     await bloxity.waitForUser?.();
     // a browser that cannot draw 3D cannot play: found out BEFORE a place in a room is taken (it joined,
@@ -190,25 +201,25 @@ export class Game {
     // it gives us our plot, the shared clock and our saved progress. On Bloxity the game cannot play
     // without it (the loading page tries again); in development it plays offline when no server runs.
     // (joined while the fonts and the character model are still loading)
-    ui.set({ loading: { text: 'Joining a server', progress: 0.25 } });
+    ui.set({ loading: { text: 'Joining a server', progress: arrived } });
     this.net = new Multiplayer();
     // (a server that was switched off while nobody played takes up to ~45 s to start: the loading
     // page says so, and counts)
     let cold = false;
     bloxity.onColdStart = () => { cold = true; };
-    const onWait = (s) => ui.set({ loading: { text: cold || s >= 4 ? `Starting a game server… ${s}s (up to ~45s)` : 'Joining a server', progress: Math.min(0.33, 0.25 + s / 600) } });
-    const joined = this.net.join(isHosted() ? { onWait } : { maxWaitMs: 2500 }).then(
+    const onWait = (s) => ui.set({ loading: { text: cold || s >= 4 ? `Starting a game server… ${s}s (up to ~45s)` : 'Joining a server', progress: arrived } });
+    const joined = arrives(this.net.join(isHosted() ? { onWait } : { maxWaitMs: 2500 }).then(
       () => setMyPlot(this.net.welcome?.plot),
       (err) => {
         if (isHosted()) throw err;
         console.warn('[net] no server: playing offline.', err?.message || err);
         this.net.leave();
       },
-    );
+    ), 0.12);
     await Promise.all([assets, joined]);
 
-    ui.set({ loading: { text: 'Building the hub', progress: 0.35 } });
-    await new Promise((r) => setTimeout(r, 0));
+    arrived = 0.35;
+    await stage('Building the hub', 0.35);
 
     // renderer
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -253,6 +264,7 @@ export class Game {
 
     this.physics = new PhysicsWorld();
     this.place = new StartingPlace(scene, this.physics);
+    await stage('Raising your frame', 0.55);
     this.wall = new NightWall(scene, this.physics, this.place.stageStarts);
     // your frame (it grows into a tower as you upgrade it) and the clouds high above the ground
     this.frame = new Frame(scene, this.physics, plotCenter(MY_PLOT));
@@ -269,6 +281,7 @@ export class Game {
     this.clouds = new CloudSea(scene, plotCenter(MY_PLOT));
     this.snowfall = new Snowfall(scene);
     this.magics = [];
+    await stage('Waking the guardians', 0.65);
     // every stage's protector, a living thing built of blocks (see BlockGuardian.js), guarding its
     // stage's lower field; the stage's country stays behind it (its pets, its data)
     ['Jamaica', 'Greece', 'Italy', 'Japan', 'Egypt', 'Brazil', 'India', 'Mexico', 'Australia', 'Canada'].forEach((country, k) => {
@@ -316,7 +329,7 @@ export class Game {
       6: this.guardian6, 7: this.guardian7, 8: this.guardian8, 9: this.guardian9, 10: this.guardian10,
     });
 
-    ui.set({ loading: { text: 'Spawning', progress: 0.7 } });
+    await stage('Spawning', 0.75);
     const name = bloxity.displayName?.() || 'You'; // a guest gets Bloxity's guest name
     this.player = new LocalPlayer(scene, name);
     this.worn = new WornGear(this.player);   // (the coils and shoes you bought, on your feet)
@@ -522,11 +535,14 @@ export class Game {
     this.onResizeQuality = () => this.quality && this.applyQuality(this.quality.level, this.quality.settings);
     window.addEventListener('resize', this.onResizeQuality);
 
-    ui.set({ loading: { text: 'Ready', progress: 1 } });
+    await stage('Getting the graphics ready', 0.88);
     // first frame before the loading page fades, so it never fades into black
     this.dayNight.update(0);
     this.renderer.render(scene, this.camera);
     this.prewarm();
+    // everything is here: the line fills up, and the player goes into the game by themselves
+    await stage('Ready', 1);
+    await new Promise((r) => setTimeout(r, 350));   // (long enough to see it full)
     await bloxity.loadingAdSeen();     // (ads only here, while loading: the one on the page now is let be seen)
     while (this.adBreak) await new Promise((r) => setTimeout(r, 100));   // (a video of Boxity's still running)
     ui.set({ phase: 'playing' });
@@ -890,6 +906,7 @@ export class Game {
   }
 
   async refreshGems() {
+    if (!GEM_BUTTONS) return;   // (everything is bought with dollars)
     const gems = bloxity.user ? await bloxity.gemsBalance() : 0;
     const prev = this.ui.get().profile || {};
     if (typeof gems === 'number' && gems !== prev.gems) this.ui.set({ profile: { ...prev, gems } });
@@ -1244,7 +1261,8 @@ export class Game {
     const from = this.player.pos.clone().setY(this.player.pos.y + 7);
     pad.egg = new HatchPod(this.scene, pad.x, pad.z, got.tier, { y: pad.y, from });
     pad.egg.total /= this.growMult;
-    if (this.tutStep() === 'place') pad.egg.total = FIRST_BOX_SECONDS;   // (the first box: a 30 s countdown)
+    if (this.tutStep() === 'place') { pad.egg.total = FIRST_BOX_SECONDS; this.nextTut(); }   // (the first box: a 30 s countdown, and the guide goes on)
+    this.trainLeft = TRAIN_SECONDS;
     pad.egg.uid = ++this.podSeq;
     (this.pods ||= []).push(pad.egg);
     this.pushPen();
@@ -1318,6 +1336,7 @@ export class Game {
       this.bumpQuest('open');
       this.earnFrost();
       this.joinCrew(pad.hero, tier);
+      if (this.tutStep() === 'open') this.nextTut();
       // (now and then it comes out Golden, Diamond, Rainbow or Cursed)
       const mut = rollMutation(), mu = MUTATIONS[mut];
       if (mut) {
@@ -2378,8 +2397,8 @@ export class Game {
   //   steal  stage 1: hold E on a lucky block (it goes up over your head; its protector comes for you)
   //   place  run it to your frame and hold E: it lands on a free round stage there (a random one),
   //          floating a little over it, and grows for 30 seconds
-  //   shops  meanwhile, a tour of every shop and the spinner (TOUR): each one's window opening and closing
-  //          again counts; the Invite Friends stage (its dancing characters: InviteSpot.js) comes last
+  //   shops  meanwhile, a tour of every shop and the spinner (TOUR): each one's window opening counts, and
+  //          the arrows go on once it is closed; the Invite Friends stage (its dancing characters: InviteSpot.js) comes last
   //   mill   15 seconds running on your treadmill
   //   jump   15 seconds bouncing on your trampoline
   //   open   back to the box in the frame, hold E: a character comes out onto the round stage
@@ -2387,13 +2406,17 @@ export class Game {
   static TUTORIAL = [
     'steal', 'place', 'shops', 'mill', 'jump', 'open', 'track',
   ];
-  // the steps of the first tutorial (saves before tutV 2 count their step in this list)
-  static TUTORIAL_V1 = ['steal', 'place', 'shops', 'jump', 'open'];
 
   updateGuide(dt) {
     const p = this.player.pos;
+    this.watchStages();
     const g = this.player.climb ? null : this.guideGoal(dt);
     let target = g?.target || null;
+    // (at the foot of a stage's wall on the way to a stage further up: only a jump gets you on)
+    if (target && target.z < p.z - 12 && this.player.grounded && jumpAhead(p.y, p.z)) {
+      g.jumpUp = true;
+      g.text = `${document.documentElement.classList.contains('touch') ? 'Tap the Jump button' : 'Press SPACE'} to jump up the wall! ⬆`;
+    }
     let floorY = 0, legs = null;
     if (target) {
       legs = this.wayTo(target);
@@ -2428,14 +2451,15 @@ export class Game {
     this.guideArrows.update(dt, path, floorY, this.arrowTop, { count: p.z < WORLD.wallZ + 10 ? 36 : 28, open });
     // the arrow bouncing over the goal itself (not while a window is open)
     this.guideMarker.update(dt, target && !this.ui.get().popup ? target : null, target ? target.y ?? this.groundAt(target.x, target.z) : 0, this.camera.position);
-    const shown = g?.text ? { short: this.goalWords(g), text: g.text, step: g.step || 0, of: g.of || 0, icon: g.icon || '' } : null;
-    const key = shown ? `${shown.short}|${shown.text}|${shown.step}` : '';
+    const shown = g?.text ? { short: this.goalWords(g), text: g.text, step: g.step || 0, of: g.of || 0, icon: g.icon || '', bar: g.bar ?? null } : null;
+    const key = shown ? `${shown.short}|${shown.text}|${shown.step}|${shown.bar}` : '';
     if (key !== this.guideKey) { this.guideKey = key; this.ui.set({ guide: shown }); }
   }
 
   // the goal in a few big words, for the band at the top of the screen
   goalWords(g) {
     const carried = this.player.carried;
+    if (g.jumpUp) return 'JUMP!';
     if (this.inWorld2) return carried ? 'Take the portal back!' : 'Collect Raid Coins!';
     if (carried && this.player.pos.z < WORLD.safeZ) return 'Run to the SAFE ZONE!';
     if (carried) return this.frame.inFrame(this.player.pos) ? 'Put it on a stage!' : 'Take it to your base!';
@@ -2521,11 +2545,10 @@ export class Game {
 
   tutStep() {
     const m = this.meta;
-    if (m && m.tutV !== 2) {
-      // an older save: the same step in the new list (a finished tutorial stays finished)
-      const name = Game.TUTORIAL_V1[m.tut || 0] || 'done';
-      m.tut = name === 'done' ? Game.TUTORIAL.length : Game.TUTORIAL.indexOf(name);
-      m.tutV = 2;
+    if (m && m.tutV !== TUT_VERSION) {
+      m.tut = 0;
+      m.shopsSeen = [];
+      m.tutV = TUT_VERSION;
     }
     const i = m?.tut || 0;
     return Game.TUTORIAL[i] || 'done';
@@ -2589,6 +2612,37 @@ export class Game {
     return st;
   }
 
+  // Your Speed or your Jump has just become enough for a further stage: said once, and the arrows (always
+  // to bestStage) lead there from now on.
+  watchStages() {
+    const st = this.bestStage(), was = this.openStage;
+    this.openStage = st;
+    if (was == null || st <= was || this.tutStep() !== 'done') return;
+    this.toast(`STAGE ${st} is open for you! Follow the arrows to its better boxes 🎉`, '#5dff4a');
+    this.audio?.upgrade?.(true);
+    this.fx?.burst(this.player.pos.clone().setY(this.player.pos.y + 4), '#5dff4a', 24, 16);
+  }
+
+  // Close to the next stage: while the box you just put down grows, the arrows lead to what is missing for
+  // it, the treadmill (Speed, when most of it is there: it comes by itself too) or the trampoline (Jump),
+  // for TRAIN_SECONDS a box at most. null: back to the track.
+  trainGoal(st, dt) {
+    if (st >= 10 || !(this.trainLeft > 0) || this.player.pos.z < WORLD.wallZ) return null;
+    const need = stageSpeed(st + 1).need, jump = climbJump(st + 1), sp = Math.floor(this.stats.speed), ju = Math.floor(this.meta.jump || 0);
+    const run = sp < need;
+    if (run && sp < need * 0.7) return null;
+    const at = run ? this.mill : this.tramp, p = this.player.pos;
+    if (!at) return null;
+    const on = run ? this.player.onTreadmill : Math.hypot(p.x - at.x, p.z - at.z) < TRAMP_R * 0.82;
+    if (on) this.trainLeft -= dt;
+    const has = run ? sp : ju, want = run ? need : jump;
+    return {
+      train: run ? 'mill' : 'jump', target: on ? null : { x: at.x, z: at.z, up: run ? 26 : 18 }, bar: Math.floor(has / want * 50) / 50,
+      text: run ? `Almost there: run on your treadmill! Stage ${st + 1} needs ⚡${formatNumber(want)} Speed, you have ⚡${formatNumber(has)}`
+        : `Bounce on your trampoline! Stage ${st + 1} needs ${formatNumber(want)} Jump, you have ${formatNumber(has)} ⬆`,
+    };
+  }
+
   shopAt(id) {
     const it = this.place.interactables.find((x) => x.id === id);
     return it ? { x: it.x, z: it.z } : null;
@@ -2635,7 +2689,7 @@ export class Game {
       const fast = st < 10 && this.stats.speed >= stageSpeed(st + 1).need;
       const at = fast ? this.tramp : this.mill;
       if (!at) return closed;
-      const on = fast ? Math.hypot(p.x - at.x, p.z - at.z) < TRAMP_R + 3 : this.player.onTreadmill;
+      const on = fast ? Math.hypot(p.x - at.x, p.z - at.z) < TRAMP_R * 0.82 : this.player.onTreadmill;
       return { closed: true, train: fast ? 'jump' : 'mill', target: on ? null : { x: at.x, z: at.z, up: fast ? 18 : 26 }, text: `The track is closed for a moment: ${fast ? 'bounce on your trampoline to jump higher ⬆' : 'run on your treadmill to get faster ⚡'}` };
     };
     const toFrame = () => {
@@ -2657,9 +2711,9 @@ export class Game {
     // the countdown of the box in your frame, shown with the steps that wait for it
     const box = this.frameEgg();
     const wait = box && !box.ready ? ` · Your box opens in ${box.left}s ⏳` : box?.ready ? ' · Your box is ready! 🎁' : '';
-    // a step that is already done (from an older save, or done out of order) moves on by itself
-    if (step === 'steal' && (carried || this.frame.spots.some((p) => p.egg || p.hero))) { return this.nextGoal(); }
-    if (step === 'place' && !carried && this.frame.spots.some((p) => p.egg || p.hero)) { return this.nextGoal(); }
+    // (putting the box down and opening it move the guide on themselves: see placeEgg and hatchPad;
+    // a box opened early, during the tour or the training, counts too)
+    if (step === 'steal' && carried) { return this.nextGoal(); }
     if (step === 'open' && this.crewHeroes().length && !this.frame.spots.some((p) => p.egg)) { return this.nextGoal(); }
 
     switch (step) {
@@ -2685,19 +2739,22 @@ export class Game {
         const open = TOUR.find((t) => t.popup === popup);
         if (open) {
           this.tourOpen = open.id;
-          return { text: open.last ? `Invite your friends for more cash! Close it to go on 👥${wait}` : `This is the ${open.name}! Close it to go on to the next shop 🛒${wait}`, step: n, of };
+          if (!seen.includes(open.id)) { seen.push(open.id); this.pushMeta(); this.audio?.coin?.(); }
+          const all = TOUR.filter((t) => this.shopAt(t.id));
+          return { bar: all.filter((t) => seen.includes(t.id)).length / all.length, text: open.last ? `Invite your friends for more cash! Close it to go on 👥${wait}` : `This is the ${open.name}! Close it to go on to the next shop 🛒${wait}`, step: n, of };
         }
-        if (this.tourOpen) {
-          if (!seen.includes(this.tourOpen)) { seen.push(this.tourOpen); this.pushMeta(); this.audio?.coin?.(); }
-          this.tourOpen = null;
-        }
+        if (this.tourOpen) { this.tourOpen = null; this.tourWait = 0; }
         const tour = TOUR.filter((t) => this.shopAt(t.id)), all = tour.filter((t) => !seen.includes(t.id));   // (only what stands in the lobby)
         if (!all.length) { return this.nextGoal(); }
         const shops = all.filter((t) => !t.last), left = shops.length ? shops : all;   // (the invite spot after every shop)
         const stop = left.find((t) => t.id === this.tourNext) || this.tourStop(left);   // (kept until it has been seen)
         this.tourNext = stop.id;
         const done = tour.length - all.length;
-        return { target: this.shopAt(stop.id), text: stop.last ? `Now visit INVITE FRIENDS: a friend gives you more cash! 👥 (${done + 1}/${tour.length})${wait}` : `While your box grows, visit the ${stop.name}! 🛒 (${done + 1}/${tour.length})${wait}`, step: n, of };
+        // (standing at it already, its window closed before the tour came to it: it opens again)
+        const at = this.place.interactables.find((x) => x.id === stop.id), pp = this.player.pos;
+        this.tourWait = !popup && !carried && Math.hypot(pp.x - at.x, pp.z - at.z) < at.r ? (this.tourWait || 0) + dt : 0;
+        if (this.tourWait > 0.8) { this.tourWait = 0; this.openShop(stop.id); }
+        return { target: this.shopAt(stop.id), bar: done / tour.length, text: stop.last ? `Now visit INVITE FRIENDS: a friend gives you more cash! 👥 (${done + 1}/${tour.length})${wait}` : `While your box grows, visit the ${stop.name}! 🛒 (${done + 1}/${tour.length})${wait}`, step: n, of };
       }
       case 'mill': {
         // 15 seconds running on your treadmill: it makes you faster
@@ -2706,19 +2763,19 @@ export class Game {
         const done = Math.min(TUT_MILL_SECONDS, Math.floor(this.tutMillT || 0));
         if (done >= TUT_MILL_SECONDS) { return this.nextGoal(); }
         return {
-          target: this.player.onTreadmill ? null : m ? { x: m.x, z: m.z, up: 26 } : null,
+          target: this.player.onTreadmill ? null : m ? { x: m.x, z: m.z, up: 26 } : null, bar: done / TUT_MILL_SECONDS,
           text: this.player.onTreadmill ? `Keep running on the treadmill! ⚡ (${done}/${TUT_MILL_SECONDS}s)${wait}` : `Go to your treadmill and run on it for ${TUT_MILL_SECONDS}s to get faster! ⚡${wait}`,
           step: n, of,
         };
       }
       case 'jump': {
-        // 15 seconds on the trampoline (bouncing): every bounce adds to your Jump
+        // 15 seconds on the trampoline (on the mat itself, bouncing): every bounce adds to your Jump
         const t = this.tramp;
-        const on = t && Math.hypot(this.player.pos.x - t.x, this.player.pos.z - t.z) < TRAMP_R + 3;
+        const on = t && Math.hypot(this.player.pos.x - t.x, this.player.pos.z - t.z) < TRAMP_R * 0.82;
         if (on) this.tutJumpT = (this.tutJumpT || 0) + dt;
         const done = Math.min(TUT_JUMP_SECONDS, Math.floor(this.tutJumpT || 0));
         if (done >= TUT_JUMP_SECONDS) { return this.nextGoal(); }
-        return { target: on ? null : t ? { x: t.x, z: t.z, up: 18 } : null, text: on ? `Keep bouncing! ⬆ (${done}/${TUT_JUMP_SECONDS}s)${wait}` : `Go to your trampoline and bounce on it for ${TUT_JUMP_SECONDS}s to jump higher! ⬆${wait}`, step: n, of };
+        return { target: on ? null : t ? { x: t.x, z: t.z, up: 18 } : null, bar: done / TUT_JUMP_SECONDS, text: on ? `Keep bouncing! ⬆ (${done}/${TUT_JUMP_SECONDS}s)${wait}` : `Go to your trampoline and bounce on it for ${TUT_JUMP_SECONDS}s to jump higher! ⬆${wait}`, step: n, of };
       }
       case 'open': {
         if (carried) return { ...toFrame(), step: n, of };
@@ -2746,11 +2803,16 @@ export class Game {
         }
         // (the first coil, once you can pay for it: a much faster start)
         const coil = GEARS[0];
-        if (!this.meta.gear && !this.meta.passes?.coil && this.stats.cash >= coil.cash && this.shopAt('gears')) {
+        // (told once: with its window seen, bought or not, the arrows go on to the track)
+        const canBuy = !this.meta.gear && !this.meta.passes?.coil && this.stats.cash >= coil.cash;
+        if (canBuy && popup === 'v-gearshop' && !this.meta.coilSeen) { this.meta.coilSeen = true; this.pushMeta(); }
+        if (canBuy && !this.meta.coilSeen && this.shopAt('gears')) {
           return { target: this.shopAt('gears'), coil: true, text: `Buy the ${coil.name} for $${formatNumber(coil.cash)} at the COIL SHOP: +${coil.pct}% Speed and bouncy jumps! 🌀` };
         }
         if (wallDown) return train();
         const st = this.bestStage();
+        const more = this.trainGoal(st, dt);
+        if (more) return more;
         let why = '';
         if (st < 10) {
           const need = stageSpeed(st + 1).need, jump = climbJump(st + 1);
@@ -3009,12 +3071,15 @@ export class Game {
     if (root) bloxity.attachBubble(THREE, root, m);
   }
 
-  // a protector shouts (kind: 'steal' | 'chase' | 'caught' | 'escaped'): spoken, and in a bubble over it
+  // a protector shouts (kind: 'steal' | 'chase' | 'caught' | 'escaped'): growled in its own language from
+  // where it stands, its words in a bubble over it with their meaning under them
   protectorSays(g, kind, urgent = false) {
     const text = this.voice?.line(kind, g.name);
     if (!text) return;
-    g.shout?.(text);
-    this.voice.say(text, { urgent });
+    g.shout?.(text, this.voice.translate(text, g.stage).written);
+    const gp = g.group.position, cam = this.camera, m = cam.matrixWorld.elements;   // (m[0], m[2]: the camera's right)
+    const dx = gp.x - cam.position.x, dz = gp.z - cam.position.z;
+    this.voice.say(text, { urgent, kind, stage: g.stage, pan: 0.7 * (dx * m[0] + dz * m[2]) / (Math.hypot(dx, dz) || 1) });
   }
 
   // A protector chasing us: the edges of the screen glow red (more the nearer it is), the chase

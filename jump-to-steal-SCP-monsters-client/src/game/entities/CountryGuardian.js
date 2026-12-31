@@ -303,9 +303,12 @@ export class CountryGuardian {
   get height() { return this.bodyHeight + HOVER; }
 
   // what it shouts, in a speech bubble over its head for a few seconds (see ProtectorVoice)
-  shout(text, seconds = 2.6) {
+  // (own: the same in its own language, written big over the meaning)
+  shout(text, own = '', seconds = 2.6) {
     this.dropBubble();
-    this.bubble = makeBillboard([{ text, size: 64, fill: '#ff3b3b', font: FONT_TITLE, weight: 400 }], 10);
+    const lines = [{ text, size: own ? 46 : 64, fill: own ? '#ffffff' : '#ff3b3b', font: FONT_TITLE, weight: 400 }];
+    if (own) lines.unshift({ text: own, size: 64, fill: '#ff3b3b', font: FONT_TITLE, weight: 400 });
+    this.bubble = makeBillboard(lines, own ? 15 : 10);
     this.bubble.position.set(0, this.bodyHeight + 20, 0);   // (over its difficulty tag)
     this.group.add(this.bubble);
     this.bubbleT = seconds;

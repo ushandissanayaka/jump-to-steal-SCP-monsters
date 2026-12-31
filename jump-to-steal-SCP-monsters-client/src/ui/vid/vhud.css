@@ -19,6 +19,9 @@
 @keyframes vh-in { from { transform: scale(0.8); opacity: 0.2; } }
 .vh-how { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 5px auto 0; max-width: min(620px, 100%); font: 600 16px/1.2 'Rubik', 'Fredoka', sans-serif; color: #fff; -webkit-text-stroke: 3px var(--vh-ink); paint-order: stroke fill; white-space: normal; font-variant-numeric: tabular-nums; }
 .vh-how b { flex: none; color: #ffe14a; }
+/* how far the step is (seconds on a machine, shops seen, Speed or Jump for the next stage) */
+.vh-prog { width: min(260px, 60%); height: 12px; margin: 6px auto 0; border: 3px solid var(--vh-ink); border-radius: 9px; overflow: hidden; background: rgba(8, 8, 12, 0.6); }
+.vh-prog i { display: block; height: 100%; background: linear-gradient(#8dff6a, #22c52e); transform-origin: left; transition: transform 0.3s ease; }
 
 .vh-timers { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px auto 0; white-space: nowrap; }
 .vh-timer { display: flex; align-items: center; gap: 6px; padding: 2px 10px 2px 4px; border-radius: 9px; border: 3px solid var(--vh-ink); background: linear-gradient(#5a5a66, #2a2a34); font: 700 14px 'Rubik', 'Fredoka', sans-serif; -webkit-text-stroke: 3px var(--vh-ink); paint-order: stroke fill; }

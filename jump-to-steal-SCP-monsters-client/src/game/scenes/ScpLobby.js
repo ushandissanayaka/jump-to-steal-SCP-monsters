@@ -7,7 +7,7 @@
 //                 Upgrade Jump, the likes board; the clock's great screen in the air over them
 //   north wall    the Craft Machine
 //   west wall     a rock in the corner, the SCP Market
-//   on the grass  the broken path of tan bricks, brick flowers, green stalks; trees on top of the walls
+//   on the grass  the broken path of tan bricks, brick flowers, green stalks (mushrooms on top of the walls: see WallGarden.js)
 //
 // Every builder takes a Prop (see StartingPlace.js): local units, facing +z, k times as big in the world.
 // What moves goes in place.lobbyFx ({ update(dt, time) }).
@@ -25,7 +25,6 @@ import { vipPanel } from './StageScreens.js';
 import { solid, glass, fx, canvas, words, sheet, decal, block, eye, clockText, INK, WHITE } from './lobbyKit.js';
 
 const TAU = Math.PI * 2;
-const HUB_WALL_TOP = 78;   // (the grass on the hub's walls: see StartingPlace)
 const name = (text, size, fill) => ({ text, size, fill, font: FONT_UI, weight: 700, stroke: '#0c0c10', strokeWidth: size * 0.15, glow: false });
 // the same numbers every time, so everyone sees the same place
 const dice = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -469,11 +468,6 @@ function flower(v, x, z, k = 1) {
 function stalks(v, x, z, y = 0) {
   for (const [dx, dz, n] of [[0, 0, 5], [3, 1.4, 3], [-2.4, 1.8, 2]]) for (let i = 0; i < n; i++) { v.box(x + dx, y + i * 2.1, z + dz, 1.4, 1.95, 1.4, '#157a22', { plain: true }); if (i % 2) v.box(x + dx + 1.1, y + i * 2.1 + 0.4, z + dz, 1.4, 0.7, 0.7, '#22982c', { plain: true }); }
 }
-function tree(v, x, z, y, k = 1) {
-  const G = '#2f9a3a', D = '#25822f', b = (dx, h0, dz, w, h, d, c) => v.box(x + dx * k, y + h0 * k, z + dz * k, w * k, h * k, d * k, c);
-  b(0, 0, 0, 2.6, 9, 2.6, '#7c4a42'); b(2.2, 5, 0, 3.4, 1.6, 1.6, '#7c4a42');
-  b(0, 8.6, 0, 15, 4.4, 12, G); b(-1, 13, 0.6, 11, 4, 9, D); b(4.6, 11, -1, 8, 4, 8, G); b(0.6, 17, 0, 6.4, 2.4, 5.6, G);
-}
 
 // ---------------------------------------------------------------- where everything stands (x, z in the world)
 
@@ -514,10 +508,4 @@ export function buildScpLobby(place, Prop, trackY) {
   brickPath(place);
   for (const [x, z, k] of [[176, 14, 1.1], [-196, 20, 1.1], [-390, 24, 1.1], [356, 62, 1], [-286, 84, 1], [250, 88, 1]]) flower(v, x, z, k);
   for (const [x, z] of [[190, -40], [-halfX + 78, -34], [-196, -38], [-352, 4], [312, 40], [halfX - 24, 112]]) stalks(v, x, z);
-  // the tops of the walls
-  const top = HUB_WALL_TOP, back = N - 13;
-  [-470, -388, -292, -204, 206, 300, 372, 462].forEach((x, i) => tree(v, x, back, top, 1.5 + (i % 3) * 0.25));
-  for (const s of [-1, 1]) [20, 118, 220, 316].forEach((z, i) => tree(v, s * (halfX + 12), z, top, 1.4 + ((i + (s > 0 ? 1 : 0)) % 3) * 0.25));
-  [-400, -240, -60, 130, 290, 440].forEach((x, i) => tree(v, x, southZ + 12, top, 1.5 + (i % 2) * 0.3));
-  for (const [x, z] of [[-430, back], [-248, back], [250, back], [418, back], [-halfX - 12, 70], [halfX + 12, 70]]) stalks(v, x, z, top);
 }
