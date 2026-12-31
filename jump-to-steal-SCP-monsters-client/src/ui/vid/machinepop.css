@@ -1,0 +1,145 @@
+/* The windows of MachinePops.jsx: big coloured rows in the white studded window of primepop.css. At the
+   end the other shops' windows (WorldPops.jsx's Win) put into the same white look. Sizes are in the
+   window's own pixels: popfit.js scales the whole window, and lays it out narrower on an upright phone. */
+
+.k-btn.orange { --a: #ffb52a; --b: #f07a12; }
+.k-card.indigo { --a: #6a6cf4; --b: #4a38d4; } .k-card.greyrow { --a: #b0b4c0; --b: #82879a; }
+.k-card.sand { --a: #ffe07a; --b: #f8c84a; } .k-card.cream { --a: #f8ecb4; --b: #f0d27a; } .k-card.wood { --a: #c88a3a; --b: #e0b060; }
+.kt.sky { color: #5ac8ff; }
+
+/* your cash (and a button), on the window's top edge left of the X */
+.k-money { position: absolute; right: 70px; top: -26px; z-index: 5; display: flex; align-items: center; gap: 10px; }
+.k-purse { display: inline-flex; align-items: center; gap: 4px; height: 46px; box-sizing: border-box; padding: 0 12px 2px 6px; border: 4px solid var(--k-ink); border-radius: 12px; background: #20242e; font-size: 25px; }
+
+/* ---------------------------------------------------------------- rows */
+.m-list .k-body { height: 560px; }
+.m-list.m-short .k-body { height: auto; }
+:is(.m-need, .m-items) .k-cell .hp { position: relative; left: auto; top: auto; translate: none; }
+.m-list .v-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.m-row { display: flex; align-items: center; gap: 16px; min-height: 142px; padding: 10px 14px 14px 12px; }
+.m-row.big { min-height: 176px; } .m-row.slim { min-height: 84px; }
+.m-row.on { outline: 4px solid #6aff2a; outline-offset: -10px; }
+.m-tile { flex: none; width: 118px; height: 118px; box-sizing: border-box; display: grid; place-items: center; border: 5px solid var(--k-ink); border-radius: 13px; background: #fff; overflow: hidden; }
+.m-row.big .m-tile { width: 140px; height: 140px; } .m-row.slim .m-tile { width: 62px; height: 62px; border: 0; background: none; }
+.m-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.m-txt h3 { font-size: 35px; } .m-row.slim h3 { font-size: 30px; }
+.m-say { font-size: 20px; line-height: 1.2; color: #d8dae0; } .m-say b { color: #ffe14a; font-weight: 800; }
+.m-row:is(.sand, .cream, .wood) .m-say { font-size: 23px; }
+.m-pct { font-size: 27px; color: #7dff2a; }
+.m-step { font-size: 34px; } .m-step i { color: #ffe14a; font-family: 'Rubik', sans-serif; font-size: 0.8em; } .m-step b { color: #7dff2a; font-weight: 800; }
+.m-acts { flex: none; width: 196px; display: flex; flex-direction: column; gap: 10px; }
+.m-acts .k-btn { width: 100%; height: 56px; min-height: 0; padding: 0 8px 4px; font-size: 27px; }
+.m-row.slim .m-acts .k-btn { height: 52px; }
+.m-many { position: absolute; right: -8px; top: -12px; font-size: 19px; color: #ffe14a; rotate: 5deg; }
+.m-bonus { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 24px; color: #7dff2a; white-space: nowrap; }
+.m-shoes { display: grid; place-items: center; } .m-shoes > * { grid-area: 1 / 1; }
+.m-shoes.n2 > :nth-child(1) { translate: -12px -16px; } .m-shoes.n2 > :nth-child(2) { translate: 12px 18px; }
+.m-shoes.n3 > :nth-child(1) { translate: 0 -27px; } .m-shoes.n3 > :nth-child(2) { translate: -19px 18px; } .m-shoes.n3 > :nth-child(3) { translate: 19px 20px; }
+.m-tag { display: grid; place-items: center; height: 46px; border: 4px solid var(--k-ink); border-radius: 9px; font-size: 21px; white-space: nowrap; background: var(--k-studs), linear-gradient(90deg, #1ed40a 40%, #a8f0a0 75%, #1ed40a); background-size: 26px 26px, auto; }
+.m-tag.orange { background-image: var(--k-studs), linear-gradient(90deg, #f07a12, #e8e01a 75%, #f07a12); } .m-tag.rainbow { background-image: var(--k-studs), linear-gradient(90deg, #ffd23a, #ff5ab4 16%, #ff2a4a 32%, #a83af0 50%, #2a7aff 66%, #1ed46a 82%, #e8e01a); }
+
+/* ---------------------------------------------------------------- craft */
+.m-craft .k-body { height: 580px; }
+.k-btn.m-refresh { height: 50px; min-height: 0; padding: 0 12px 3px; font-size: 21px; }
+.m-clock { flex: none; font-size: 21px; margin: 0 0 8px; }
+.m-bench { flex: 1; min-height: 0; display: flex; gap: 16px; }
+.m-recipes { flex: none; width: 316px; box-sizing: border-box; padding: 10px !important; margin: 0 !important; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; border: 4px solid var(--k-ink); border-radius: 13px; background: #a8abb4; }
+.m-recipe { flex: none; display: flex; align-items: center; gap: 8px; height: 84px; overflow: hidden; text-align: left; font-size: 22px; }
+.m-recipe > :first-child { flex: none; margin: -4px 0; } .m-recipe.sel { outline: 4px solid #fff; outline-offset: -9px; }
+.m-recipe.epic { --a: #a45aff; --b: #7010d0; }
+.m-make { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; } .m-make h3 { font-size: 27px; }
+.m-made { flex: 1; min-height: 0; display: flex; align-items: center; gap: 12px; } .m-made > div { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; font-size: 24px; } .m-made > div > .kt:first-child { font-size: 31px; } .m-made em { font-size: 21px; }
+.m-need { display: flex; gap: 10px; }
+.m-need .k-cell { flex: 1 1 0; height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 2px 8px; font-size: 16px; overflow: hidden; } .m-need .hp { margin-bottom: -14px; } .m-need b { position: relative; }
+.k-cell.none { --a: #a8abb4; --b: #787c88; } .m-q { flex: 1; font-size: 62px; }
+.m-yes { color: #7dff2a; font-weight: 800; } .m-no { color: #ff5a5e; }
+.k-btn.m-go { flex: none; height: 74px; font-size: 40px; }
+
+/* ---------------------------------------------------------------- sell */
+.m-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); grid-auto-rows: max-content; gap: 12px; align-content: start; }
+.m-item { height: 164px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 2px 9px; font-size: 17px; overflow: hidden; } .m-item .hp { margin-bottom: -10px; } .m-item > .kt { position: relative; } .m-item em { font-size: 21px; }
+.m-item.sel { outline: 5px solid #6aff2a; outline-offset: -5px; } .m-item .m-tick { position: absolute; right: 6px; top: 2px; font-size: 34px; color: #7dff2a; }
+.m-none { grid-column: 1 / -1; margin: 120px auto 0; max-width: 520px; text-align: center; font-size: 28px; }
+.m-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 12px; } .m-foot p { font-size: 28px; line-height: 1.3; } .m-foot .k-btn { min-width: 236px; height: 78px; font-size: 34px; }
+
+/* ---------------------------------------------------------------- the Sun Spinner */
+/* (it has no window behind it: the goal at the top makes room) */
+html:has(.m-spin) .vh-goal { visibility: hidden; }
+.v-win.k-win.m-spin { width: 780px; border: 0; background: none; overflow: visible; }
+.m-spin-title { text-align: center; font-size: 48px; position: relative; z-index: 3; color: #ffb52a; } .m-spin > .k-x { right: 24px; top: 34px; }
+.k-btn.m-ask { position: absolute; left: 24px; top: 34px; z-index: 6; width: 82px; height: 82px; font-size: 50px; }
+.m-sun { position: relative; width: 640px; height: 640px; margin: -14px auto -34px; display: grid; place-items: center; }
+.m-beams { position: absolute; inset: 0; background: linear-gradient(#ffd84a, #ffb81a); filter: drop-shadow(0 0 22px #ffd23a);
+  clip-path: polygon(50% 0, 61% 20%, 85% 15%, 80% 39%, 100% 50%, 80% 61%, 85% 85%, 61% 80%, 50% 100%, 39% 80%, 15% 85%, 20% 61%, 0 50%, 20% 39%, 15% 15%, 39% 20%); }
+.m-wheel { position: relative; width: 470px; height: 470px; box-sizing: border-box; border: 9px solid var(--k-ink); border-radius: 50%; overflow: hidden; transition: transform 4.6s cubic-bezier(0.12, 0.72, 0.1, 1);
+  background: var(--k-studs), repeating-conic-gradient(from -30deg, var(--k-ink) 0 0.7deg, transparent 0.7deg 60deg), conic-gradient(from -30deg, #f58a1a 0 60deg, #ffc648 0 180deg, #f58a1a 0 240deg, #ffc648 0); background-size: 28px 28px, auto, auto; }
+.m-prize { position: absolute; left: 50%; top: 0; width: 210px; height: 50%; margin-left: -105px; transform-origin: 50% 100%; display: flex; flex-direction: column; align-items: center; padding-top: 14px; box-sizing: border-box; }
+.m-prize b { font-size: 28px; font-weight: 800; } .m-prize small { font-size: 19px; } .m-prize > :is(.i3, .hp) { margin-top: 2px; } .m-prize small + .i3 { margin-top: -10px; }
+.m-prize.won > :is(.i3, .hp) { animation: m-won 0.5s ease-in-out 4; } @keyframes m-won { 50% { scale: 1.2; } }
+.m-pin { position: absolute; top: 62px; left: 50%; width: 52px; height: 66px; margin-left: -26px; background: var(--k-ink); clip-path: polygon(50% 0, 100% 40%, 50% 100%, 0 40%); }
+.m-pin::after { content: ''; position: absolute; inset: 6px 6px 8px; background: linear-gradient(100deg, #ff6a7a 45%, #e8183a 50%); clip-path: inherit; }
+.m-odds { position: absolute; z-index: 4; width: 420px; padding: 18px 26px 22px; box-sizing: border-box; border: 6px solid var(--k-ink); border-radius: 16px; background: var(--k-white), #fff; cursor: pointer; }
+.m-odds h3 { font-size: 34px; text-align: center; margin-bottom: 8px; } .m-odds p { display: flex; justify-content: space-between; font-size: 24px; line-height: 1.5; } .m-odds p b { color: #ffc03a; font-weight: 800; }
+.m-spins { position: relative; text-align: center; font-size: 31px; margin-bottom: 8px; } .m-spins span { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; margin-left: 16px; color: #ffc03a; }
+.m-spin-buys { display: flex; align-items: center; justify-content: center; gap: 16px; padding-bottom: 12px; }
+.m-spin-buys .k-btn { width: 220px; height: 76px; font-size: 32px; padding-left: 6px; padding-right: 6px; } .m-spin-buys .k-btn.m-go { width: 270px; height: 92px; font-size: 42px; } .m-spin-buys small { font-size: 23px; bottom: -11px; }
+
+/* ---------------------------------------------------------------- Like + Join */
+.v-win.k-win.m-gift { width: 720px; } .m-gift .k-body { gap: 16px; }
+.m-present { display: flex; align-items: center; gap: 18px; padding: 16px 20px; } .m-present > div { flex: 1; min-width: 0; } .m-present h3 { font-size: 32px; margin-bottom: 10px; } .m-present p { display: flex; align-items: center; gap: 8px; font-size: 37px; }
+.m-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .m-steps span { padding: 12px 6px 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 20px; } .m-steps i { font-size: 46px; line-height: 1.2; }
+
+/* ---------------------------------------------------------------- the other shops in the white window (WorldPops.jsx's Win) */
+.v-win.k-win.w-win { width: 940px; border: 6px solid var(--k-ink); border-radius: 16px; background: var(--k-white), #fff; background-size: 26px 26px, auto; font-family: 'Montserrat', 'Rubik', sans-serif; }
+.v-win.k-win.w-win.s-foot { width: 840px; } .v-win.k-win.w-win.s-world2 { width: 700px; } .v-win.k-win.w-win.w-quests { width: 820px; }
+.v-win.k-win.w-win > .w-body { background: none; box-shadow: none; border-radius: 0; padding: 44px 16px 18px; }
+.k-win.w-invite > .w-body { flex-direction: row; } .k-win.w-invite.v-narrow > .w-body { flex-direction: column; }
+.v-win.k-win.w-win.s-foot > .w-body { padding-bottom: 58px; margin-bottom: 34px; }
+.k-win.w-win .ws, .k-win.w-win .w-grad { font-family: 'Montserrat', 'Rubik', sans-serif; font-weight: 800; }
+.k-win.w-win .w-price { font-family: 'Montserrat', 'Rubik', sans-serif; border: 5px solid var(--k-ink); border-radius: 13px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.24), inset 0 -6px 0 rgba(0, 0, 0, 0.16); }
+.k-win.w-win .w-price:not([class*=' s-']):not(.owned):not(.red):not(:disabled) { background: var(--k-studs), linear-gradient(#8cff34, #34dc1c); background-size: 26px 26px, auto; }
+.k-win.w-win .v-scroll { scrollbar-color: #9a9aa4 transparent; }
+.k-win.w-win .w-cash { height: 46px; box-sizing: border-box; border: 4px solid var(--k-ink); background: #20242e; font-size: 25px; } .k-win.w-win .w-cash .i3 { width: 34px !important; height: 34px !important; }
+.k-win.w-win .s-coins { height: 46px; box-sizing: border-box; margin: 0; padding: 0 12px 0 4px; border: 4px solid var(--k-ink); border-radius: 12px; background: #20242e; font-size: 23px; } .k-win.w-win .s-coins .i3 { width: 36px !important; height: 36px !important; }
+.k-win.w-win .s-strip { background: var(--k-studs), linear-gradient(#ffc43a, #f2981a); background-size: 28px 28px, auto; border-color: var(--k-ink); }
+.k-win.w-win .s-slot:not(.full):not(.out) { background: var(--k-studs), linear-gradient(#a8abb4, #787c88); background-size: 26px 26px, auto; } .k-win.w-win .s-slot.full:not(.out) { background: var(--k-studs), linear-gradient(#28a4f8, #1468d8); background-size: 26px 26px, auto; }
+.k-win.w-win .s-to { background: var(--k-ink); }
+.k-win.w-win .w-qtabs button:not(.on) { background: var(--k-studs), linear-gradient(#a8abb4, #787c88); background-size: 26px 26px, auto; }
+.k-win.w-win .s-trail:not(.on) { background: var(--k-studs), linear-gradient(#b48aff, #6a34d8); background-size: 28px 28px, auto; }
+.k-win.w-win .s-pick { border-radius: 9px; background: var(--k-white), #fff; } .k-win.w-win .s-pick-list button { background: var(--k-studs), linear-gradient(#28a4f8, #1468d8); background-size: 26px 26px, auto; }
+.k-win.w-win .s-ask { border-radius: 9px; } .k-win.w-win .s-ask > div { background: var(--k-white), #fff; border-color: var(--k-ink); }
+
+/* ---------------------------------------------------------------- an upright phone (popfit.js) */
+.k-win.v-narrow > .k-money { top: 14px; right: 58px; gap: 6px; } .v-narrow > .k-money .k-purse, .k-win.w-win.v-narrow > .k-money > * { height: 40px; font-size: 20px; }
+.k-win.v-narrow:has(> .k-money) > .k-body { padding-top: 70px !important; } .k-win.v-narrow > .k-money { right: 68px; }
+.v-win.k-win.w-win.v-narrow { width: auto; } .v-win.k-win.w-win.v-narrow > .w-body { padding: 44px 10px 14px; order: 0; } .v-win.k-win.w-win.v-narrow.s-foot > .w-body { padding-bottom: 58px; }
+.v-narrow .m-row, .v-narrow .m-row.big { gap: 10px; padding: 9px 9px 13px; min-height: 128px; } .v-narrow .m-row.slim { min-height: 78px; }
+.v-narrow .m-tile, .v-narrow .m-row.big .m-tile { width: 104px; height: 104px; } .v-narrow .m-tile > .i3 { max-width: 94px; max-height: 94px; } .v-narrow .m-row.slim .m-tile { width: 48px; height: 48px; }
+.v-narrow .m-txt h3 { font-size: 27px; } .v-narrow .m-say, .v-narrow .m-row:is(.sand, .cream, .wood) .m-say { font-size: 18px; } .v-narrow .m-step { font-size: 28px; } .v-narrow .m-pct { font-size: 23px; }
+.v-narrow .m-acts { width: 154px; } .v-narrow .m-acts .k-btn { font-size: 23px; } .v-narrow .m-tag { font-size: 17px; height: 40px; } .v-narrow .m-bonus { font-size: 20px; } .v-narrow .m-bonus .i3 { width: 28px !important; height: 28px !important; }
+.m-craft.v-narrow .k-body { height: 830px; } .v-narrow .m-bench { flex-direction: column; } .v-narrow .m-recipes { width: auto; height: 276px; flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; } .v-narrow .m-recipe { height: 76px; font-size: 19px; gap: 2px; } .v-narrow .m-recipe > :first-child { width: 70px !important; height: 70px !important; }
+.v-narrow .k-btn.m-refresh { height: 40px; font-size: 18px; border-width: 4px; }
+.v-narrow .m-items { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 9px; } .v-narrow .m-item b { font-size: 15px; } .v-narrow .m-foot p { font-size: 23px; } .v-narrow .m-foot .k-btn { min-width: 200px; font-size: 27px; }
+.v-narrow .m-present { gap: 8px; padding: 12px; } .v-narrow .m-present h3 { font-size: 26px; } .v-narrow .m-present p { font-size: 30px; } .v-narrow .m-present > .i3 { width: 130px !important; height: 130px !important; } .v-narrow .m-steps b { font-size: 17px; }
+
+/* (as tall as what is in them; past the screen's height they scroll) */
+.v-narrow:is(.m-list, .w-quests, .s-raid) > .k-body { height: auto; } .m-sell.v-narrow > .k-body { min-height: 560px; }
+.m-craft.v-narrow > .k-body { height: auto; } .v-narrow .m-made { flex: none; padding: 8px 0; } .v-narrow .m-need .k-cell { flex: 1 1 0; }
+/* (letters no smaller than the eye likes on a phone) */
+.v-narrow .m-say, .v-narrow .m-row:is(.sand, .cream, .wood) .m-say { font-size: 20px; } .v-narrow .m-made em, .v-narrow .m-clock { font-size: 20px; } .v-narrow .m-item b, .v-narrow .m-need b { font-size: 18px; } .v-narrow .m-steps b { font-size: 20px; }
+.v-narrow .s-hint, .v-narrow .s-card p, .v-narrow .s-trail small, .v-narrow .s-strip p, .v-narrow .s-foot small, .v-narrow .s-more small { font-size: 19px; } .v-narrow .w-quest p, .v-narrow .w-quest > em { font-size: 21px; }
+.v-narrow.w-invite .iv-gift, .v-narrow .iv-link { font-size: 20px; } .v-narrow .iv-row small { font-size: 18px; }
+
+/* a phone held sideways: shorter windows, so the rows stay big */
+html.short .m-list .k-body, html.short .m-craft:not(.v-narrow) .k-body { height: 470px; }
+html.short .m-craft:not(.v-narrow) .m-made > :first-child { width: 96px !important; height: 96px !important; } html.short .m-craft:not(.v-narrow) .m-need .k-cell { height: 112px; }
+/* (the wheel at the left, the buttons beside it) */
+html.short .v-win.k-win.m-spin { width: 1010px; display: grid; grid-template-columns: 660px 1fr; grid-template-rows: auto auto 1fr; column-gap: 20px; padding-right: 20px; box-sizing: border-box; }
+html.short .m-sun { grid-area: 1 / 1 / 4 / 2; margin: -6px auto; } html.short .m-spin-title { grid-area: 1 / 2; margin-top: 128px; } html.short .m-spins { grid-area: 2 / 2; margin: 16px 0; } html.short .m-spins span { display: flex; justify-content: center; margin: 8px 0 0; }
+html.short .m-spin-buys { grid-area: 3 / 2; flex-direction: column; justify-content: flex-start; gap: 24px; } html.short .m-spin-buys .k-btn { order: 2 !important; width: 270px; } html.short .m-spin-buys .k-btn.m-go { order: 1 !important; }
+html.short .k-btn.m-ask { left: 670px; top: 10px; } html.short .m-spin > .k-x { right: 10px; top: 10px; }
+@media (prefers-reduced-motion: reduce) { .m-prize.won > * { animation: none !important; } }
+
+/* (the Winter Shop flat enough for a phone held sideways) */
+html.short .s-winter .s-ice { padding: 10px; } html.short .s-winter .s-ice-block { width: 220px; flex: none; } html.short .s-winter .s-ice-block h3 { font-size: 34px; margin-top: 4px; } html.short .s-winter .s-ice-block > div { min-height: 0; height: 150px; flex: none; overflow: hidden; } html.short .s-winter .s-ice-block > div > * { width: 150px !important; height: 150px !important; }
+html.short .s-winter .w-odds .hp { width: 76px !important; height: 76px !important; } html.short .s-winter .s-ice-buys .w-price { min-height: 54px; } html.short .s-winter .s-hint { display: none; }

@@ -1,0 +1,122 @@
+/* The starting place's stall popups (see StallPops.jsx): Gear Shop (red), Upgrades (green), Sell
+   Heroes (yellow). Built on heropop.css's window (np-win, np-bar, np-x); sizes are window pixels. */
+
+.sp-win { width: 920px; }
+.sp-bar.red { background: var(--np-studs), linear-gradient(#ff5a6a, #e8283c 60%, #c81428); background-size: 22px 22px, auto; }
+.sp-bar.green { background: var(--np-studs), linear-gradient(#6aec5a, #2ec83a 60%, #1aa82a); background-size: 22px 22px, auto; }
+.sp-bar.crimson { background: var(--np-studs), linear-gradient(#e84a5e, #b81a2e 60%, #8a0e20); background-size: 22px 22px, auto; }
+.sp-bar.ice { background: var(--np-studs), linear-gradient(#a8ecff, #4ab8f0 60%, #2a90d8); background-size: 22px 22px, auto; }
+.sp-bar.amber { background: var(--np-studs), linear-gradient(#ffb85a, #ff8a1a 60%, #e06a0a); background-size: 22px 22px, auto; }
+.sp-bar h2 { font-size: 44px; }
+
+/* the green + and the cash box on the bar */
+.sp-money { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.sp-plus {
+  width: 56px; height: 54px; padding: 0; border: 4px solid var(--np-ink); border-radius: 10px; cursor: pointer;
+  background: var(--np-studs), linear-gradient(#7aff5a, #2ed83a 60%, #18b028); background-size: 22px 22px, auto;
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.45), inset 0 -5px 0 rgba(0, 0, 0, 0.25), 0 3px 0 rgba(0, 0, 0, 0.35);
+  font: 700 44px/1 'Rubik', 'Fredoka', sans-serif; display: grid; place-items: center;
+}
+.sp-plus:hover { transform: scale(1.07); }
+.sp-cash {
+  display: flex; align-items: center; gap: 6px; height: 54px; padding: 0 14px 0 8px; min-width: 150px;
+  border: 4px solid var(--np-ink); border-radius: 10px; background: linear-gradient(#3a3e4a, #23262e);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.15);
+}
+.sp-cash b { font-size: 28px; color: #5dff4a; }
+.sp-bar .np-x { margin-left: 10px; }
+
+/* the caption over the window */
+.sp-caption { position: absolute; left: 0; right: 0; top: -58px; margin: 0; text-align: center; font-size: 34px; color: #fff; }
+
+/* the body: tinted by the stall */
+.sp-win > .sp-body { padding: 12px; }
+.sp-body.red { background: #7a2a2a; }
+.sp-body.green { background: #2e6a2e; }
+.sp-win > .sp-body.crimson { background: #4a1420; }
+.sp-win > .sp-body.ice { background: #1e4a78; }
+.sp-win > .sp-body.amber { background: #7a4212; }
+.sp-body.yellow { background: #8a6a1a; }
+.sp-scroll { max-height: 470px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 2px 6px 2px 2px; }
+
+/* a row: icon tile, its words, its buttons */
+.sp-row {
+  position: relative; flex: none; display: flex; align-items: center; gap: 16px; min-height: 120px; padding: 8px 14px 8px 8px;
+  border: 5px solid var(--np-ink); border-radius: 12px;
+  box-shadow: inset 0 5px 0 rgba(255, 255, 255, 0.35), inset 0 -6px 0 rgba(0, 0, 0, 0.2), 0 4px 0 rgba(0, 0, 0, 0.3);
+  background-size: 22px 22px, auto;
+}
+.sp-row.orange { background-image: var(--np-studs), linear-gradient(#ffb04a, #ff8a1a 60%, #f0700a); }
+.sp-row.crimson { background-image: var(--np-studs), linear-gradient(#e86a7a, #c02a40 60%, #9a1a2e); }
+.sp-row.lime { background-image: var(--np-studs), linear-gradient(#b8f06a, #8ad83a 60%, #6ac028); }
+.sp-row.blue { background-image: var(--np-studs), linear-gradient(#6ac0ff, #3a96f0 60%, #2a78d8); }
+.sp-row.on { outline: 4px solid #5dff4a; outline-offset: -11px; }
+.sp-tile {
+  flex: none; width: 110px; height: 110px; display: grid; place-items: center; border: 4px solid var(--np-ink); border-radius: 12px;
+  background: radial-gradient(circle at 50% 40%, #fff6, transparent 60%), linear-gradient(#4a4e5e, #2a2d38);
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.2);
+}
+.sp-tile.lime { background: radial-gradient(circle at 50% 40%, #fff8, transparent 60%), linear-gradient(#eaffd0, #c0e89a); }
+.sp-tile.blue { background: radial-gradient(circle at 50% 40%, #fff8, transparent 60%), linear-gradient(#d8f0ff, #9ad0ff); }
+.sp-tile > * { animation: sp-bob 2.4s ease-in-out infinite; }
+@keyframes sp-bob { 50% { transform: translateY(-5px) rotate(-4deg); } }
+.sp-bolt { font-size: 68px; }
+
+.sp-info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sp-name { font-size: 40px; color: #fff; line-height: 1.05; }
+.sp-sub { font-size: 22px; color: #4a4e5a; font-family: 'Rubik', 'Fredoka', sans-serif; }
+.sp-stat { font-size: 24px; color: #5dff4a; }
+.sp-stat i { font-style: normal; color: #7ae4ff; }
+.sp-from { font-size: 28px; color: #fff; }
+.sp-from i { font-style: normal; color: #ffe14a; margin: 0 4px; }
+.sp-from b { color: #5dff4a; }
+
+.sp-acts { flex: none; display: flex; gap: 10px; align-items: center; }
+.sp-buy {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 150px; height: 70px; padding: 0 14px;
+  border: 4px solid var(--np-ink); border-radius: 12px; cursor: pointer; font-family: 'Rubik', 'Fredoka', sans-serif;
+  background-size: 22px 22px, auto;
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.45), inset 0 -6px 0 rgba(0, 0, 0, 0.25), 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+.sp-buy b { font-size: 28px; color: #fff; white-space: nowrap; }
+.sp-buy em { position: absolute; top: -14px; right: -8px; font-style: normal; font-size: 18px; color: #fff; background: #111016; border-radius: 8px; padding: 0 6px; }
+.sp-buy:hover:not(:disabled) { transform: scale(1.05); filter: brightness(1.08); }
+.sp-buy:active:not(:disabled) { transform: scale(0.95); }
+.sp-buy:disabled { cursor: default; }
+.sp-buy.green { background-image: var(--np-studs), linear-gradient(#7aff5a, #2ed83a 60%, #18b028); }
+.sp-buy.gold { background-image: var(--np-studs), linear-gradient(#ffe86a, #ffc81a 60%, #f0a80a); }
+.sp-buy.orange { background-image: var(--np-studs), linear-gradient(#ffb24a, #ff8a1a 60%, #e86a0a); }
+.sp-buy.red { background-image: var(--np-studs), linear-gradient(#ff6a6a, #e8283c 60%, #c01428); }
+.sp-buy.blue { background-image: var(--np-studs), linear-gradient(#6ac0ff, #2a8af0 60%, #1a6ad8); }
+.sp-buy.violet { background-image: var(--np-studs), linear-gradient(#d08aff, #9a3af0 60%, #7a1ad0); }
+.sp-buy.grey { background-image: var(--np-studs), linear-gradient(#b0b6c4, #8a90a0 60%, #6a7080); }
+.sp-buy.short b { color: #ffd0d0; }
+/* the worn coil: Equipped and Sell, Stop Bounce under them */
+.sp-acts:has(.sp-bounce) { width: 330px; flex-wrap: wrap; row-gap: 12px; }
+.sp-acts:has(.sp-bounce) .sp-buy { flex: 1 1 0; height: 56px; }
+.sp-acts .sp-buy.sp-bounce { flex: 1 0 100%; }
+.sp-buy.big { min-width: 200px; height: 74px; }
+.sp-buy.big b { font-size: 34px; }
+
+/* Sell Heroes: a pale-yellow studded grid of hero cards */
+.sp-sell .sp-scroll { max-height: 420px; }
+.sp-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; min-height: 300px; padding: 12px; align-content: start;
+  border: 5px solid var(--np-ink); border-radius: 12px; background: var(--np-studs-dark), linear-gradient(#fff6c8, #ffe9a0); background-size: 22px 22px, auto;
+}
+.sp-empty { grid-column: 1 / -1; align-self: center; text-align: center; margin: 100px 0; font-size: 30px; color: #fff; }
+.sp-hero {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 6px 4px 8px; cursor: pointer;
+  border: 4px solid var(--np-ink); border-radius: 12px; font-family: 'Rubik', 'Fredoka', sans-serif;
+  background: radial-gradient(circle at 50% 35%, #fff9, transparent 55%), linear-gradient(#ffd85a, #ffb020);
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.4), 0 4px 0 rgba(0, 0, 0, 0.3);
+}
+.sp-hero:hover { transform: translateY(-3px); }
+.sp-hero.on { background: radial-gradient(circle at 50% 35%, #fff9, transparent 55%), linear-gradient(#8aff6a, #2ed83a); }
+.sp-hero b { font-size: 19px; line-height: 1; min-height: 2em; display: flex; align-items: center; text-align: center; color: #fff; max-width: 100%; white-space: normal; }
+.sp-rate { font-size: 16px; color: #5dff4a; }
+.sp-val { font-size: 20px; color: #ffe14a; }
+.sp-tick { position: absolute; top: 4px; right: 6px; font-style: normal; font-size: 26px; color: #fff; background: #18b028; border: 3px solid var(--np-ink); border-radius: 50%; width: 36px; height: 36px; display: grid; place-items: center; }
+.sp-foot { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.sp-worth { flex: 1; font-size: 30px; color: #fff; }
+.sp-worth b { color: #5dff4a; }

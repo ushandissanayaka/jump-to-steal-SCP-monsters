@@ -1,0 +1,202 @@
+/* The windows of WorldPops.jsx, built like the reference video: a see-through dark window with a thick
+   black border, the blurred world behind it, a studded coloured title bar with a square red X.
+   Sizes are in the window's own pixels: popfit.js scales the whole window. */
+
+:root {
+  --w-ink: #07080c;
+  --w-studs: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Crect x='7' y='7' width='12' height='12' rx='2' fill='rgba(255,255,255,0.09)' stroke='rgba(255,255,255,0.2)' stroke-width='1.6'/%3E%3Cpath d='M7 20 h13 v-13' fill='none' stroke='rgba(0,0,0,0.24)' stroke-width='2'/%3E%3C/svg%3E");
+  --w-rainbow: linear-gradient(90deg, #ff3a4a, #ff9a1a, #ffe81a, #3aea4a, #1ad0ff, #4a5aff, #d03aff, #ff3a9a, #ff3a4a);
+}
+
+/* white Rubik with a black outline (fk: the rounder letters of the x2 Money cards and Set Jump) */
+.ws, .fk {
+  font-family: 'Rubik', 'Fredoka', sans-serif; font-weight: 700; color: #fff;
+  -webkit-text-stroke: 0.22em var(--w-ink); paint-order: stroke fill; stroke-linejoin: round; text-shadow: 0 0.05em 0 var(--w-ink);
+}
+.fk { font-family: 'Fredoka', sans-serif; -webkit-text-stroke-width: 0.27em; }
+.ws small, .ws s, .ws b { font-family: inherit; }
+.ws.green { color: #7dff2a; }
+.ws.lime { color: #c8ff3a; }
+
+/* the 3D pictures */
+.i3 { display: inline-grid; place-items: center; flex: none; }
+.i3 img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.b3 { display: block; flex: none; }
+
+/* ---------------------------------------------------------------- the window */
+.w-win {
+  --w-wide: 36px; width: 1000px; max-height: 660px; font-family: 'Rubik', 'Fredoka', sans-serif; font-weight: 700; filter: none;
+  border: 6px solid var(--w-ink); border-radius: 9px; background: var(--w-ink);
+}
+.w-win button { font-family: inherit; cursor: pointer; }
+.w-win button:disabled { cursor: default; }
+.w-win h2, .w-win h3, .w-win h4, .w-win p { margin: 0; }
+.w-win em, .w-win i { font-style: normal; }
+.w-win u { text-decoration: none; }
+.w-bar {
+  position: relative; z-index: 3; flex: none; display: flex; align-items: center; gap: 14px; height: 88px; padding: 0 0 0 102px; border-bottom: 7px solid var(--w-ink);
+  --t: linear-gradient(#5ac8ff, #1a7ae8); background: var(--w-studs), var(--t); background-size: var(--w-wide) var(--w-wide), auto; background-position: 0 4px, 0 0; border-radius: 3px 3px 0 0;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.3);
+}
+.w-bar h2 { font-size: 44px; line-height: 1; margin-right: auto; white-space: nowrap; }
+.w-bar-ico { position: absolute !important; left: 14px; top: 2px; width: 76px !important; height: 76px !important; }
+.w-bar.orange { --t: linear-gradient(#f8c81e, #f59a1c 60%, #f07a1e); }
+.w-bar.hotpink { --t: linear-gradient(#ff7ac0, #ff44a4 55%, #f4248e); }
+.w-bar.magenta { --t: linear-gradient(#e63cf0, #b41ef0 55%, #8a1ef4); }
+.w-bar.sky { --t: linear-gradient(#34b4f4, #1f9ce8); }
+.w-bar.purple { --t: linear-gradient(#c86aff, #8a1ee8); }
+.w-bar.peach { --t: linear-gradient(#ffb478, #ee7a34); }
+.w-bar.limey { --t: linear-gradient(#c8f03a, #62c812); }
+.w-x {
+  position: relative; flex: none; align-self: stretch; width: 96px; border: 0; border-left: 6px solid var(--w-ink); border-radius: 0; padding: 0; font-size: 46px; display: grid; place-items: center;
+  background: var(--w-studs), linear-gradient(#f0525e, #d23444); background-size: var(--w-wide) var(--w-wide), auto; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.28);
+}
+.w-x > span { transition: transform 0.1s; }
+.w-x:hover { filter: brightness(1.12); }
+.w-x:active > span { transform: scale(0.85); }
+/* the body: the world shows through, with a faint grid over it */
+.w-win > .w-body, .v-win.np-win > .np-body {
+  margin: 0; padding: 16px 12px 14px; border: 0; border-radius: 0 0 3px 3px; flex: 0 1 auto; color: #fff;
+  background: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 18px 18px, linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 18px 18px, rgba(26, 24, 22, 0.8);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.1);
+}
+.w-win:has(> .w-body), .v-win.np-win { background: none; }
+.w-win .v-scroll { padding: 4px 8px 12px; scrollbar-color: rgba(255, 255, 255, 0.4) transparent; }
+.w-under { position: absolute; left: 0; right: 0; top: calc(100% + 16px); display: grid; place-items: center; pointer-events: none; }
+.w-under > * { pointer-events: auto; }
+.w-side { position: absolute; right: calc(100% + 18px); top: 92px; }
+
+/* the world behind an open window goes a little darker, never blurry: the player stays sharp, and a blur over
+   the whole screen is slow (Hud.jsx sets the class; Set Jump leaves it bright) */
+.v-wrap { background: rgba(0, 0, 0, 0.06); }
+html.pop-blur .v-wrap { background: rgba(8, 10, 20, 0.3); }
+html:is([data-graphics='low'], [data-graphics='lite'], [data-graphics='rescue']) .w-win > .w-body { background: rgba(26, 24, 22, 0.86); }
+
+/* a green price button */
+.w-price {
+  position: relative; min-width: 120px; min-height: 50px; padding: 4px 14px; border: 5px solid #16201a; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(#b4ff4e, #7cf450 50%, #46e868); font-size: 27px; white-space: nowrap; color: #fff;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.32); transition: transform 0.1s;
+}
+.w-price:not(:disabled):hover { transform: scale(1.04); }
+.w-price:not(:disabled):active { transform: scale(0.95); }
+.w-price.short { filter: saturate(0.72) brightness(0.88); }
+.w-price.owned, .w-win .w-price:disabled { background: linear-gradient(#7a808c, #464b56); filter: none; }
+.w-price.red { background: linear-gradient(#ff6a6a, #d8202c); }
+/* (the old price, struck out, over the button's corner) */
+.w-price s { position: absolute; left: -22px; top: -24px; rotate: -14deg; text-decoration: none; font-size: 28px; line-height: 1; }
+.w-price s b { color: #ff4a55; }
+.w-price s::after { content: ''; position: absolute; left: -10px; right: -10px; top: 50%; height: 4px; margin-top: -2px; border-radius: 3px; background: #e81a2c; box-shadow: 0 0 0 1px var(--w-ink); rotate: -4deg; }
+
+/* big gradient letters with their outline behind them */
+.w-grad { position: relative; font-family: 'Rubik', sans-serif; font-weight: 800; color: var(--w-ink); -webkit-text-stroke: 0.22em var(--w-ink); }
+.w-grad::after { content: attr(data-t); position: absolute; inset: 0; -webkit-text-stroke: 0; background: linear-gradient(var(--c1), var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* light rays behind a picture */
+.w-rays { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.w-rays::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 700px; height: 700px; margin: -350px; opacity: 0.55;
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.4) 0 9deg, transparent 9deg 22.5deg);
+  -webkit-mask: radial-gradient(#000, transparent 60%); mask: radial-gradient(#000, transparent 60%); animation: w-spin 26s linear infinite;
+}
+@keyframes w-spin { to { rotate: 360deg; } }
+
+/* ---------------------------------------------------------------- parts */
+.w-cash { display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 14px 0 6px; border: 4px solid var(--w-ink); border-radius: 12px; background: rgba(10, 14, 20, 0.75); font-size: 25px; }
+.w-cash b { color: #7dff2a; }
+.w-panel { position: relative; border: 5px solid var(--w-ink); border-radius: 16px; padding: 14px; --bg: #2a3040; background: var(--w-studs), var(--bg); background-size: 26px 26px, auto; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.18); }
+.w-panel > * { position: relative; }
+.w-panel > .w-rays { position: absolute; }
+.w-panel h3 { text-align: center; font-size: 34px; }
+.w-run { align-self: stretch; margin: 0 -10px; overflow: hidden; background: rgba(0, 0, 0, 0.42); padding: 4px 0; }
+.w-run-in { display: flex; width: max-content; animation: w-run calc(var(--n) * 1.7s) linear infinite; }
+.w-run-in span { flex: none; width: 78px; display: flex; flex-direction: column; align-items: center; }
+.w-run-in em { font-size: 14px; margin-top: -10px; position: relative; }
+@keyframes w-run { to { transform: translateX(-50%); } }
+.w-new { position: absolute !important; left: -4px; top: 8px; z-index: 2; padding: 3px 14px; background: linear-gradient(#ff4a5a, #c80a2a); border: 4px solid var(--w-ink); border-radius: 8px; font-weight: 900; font-size: 20px; rotate: -8deg; animation: w-pulse 1.2s ease-in-out infinite; }
+@keyframes w-pulse { 50% { scale: 1.08; } }
+.w-odds { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 4px; padding: 6px; border-radius: 12px; background: rgba(0, 0, 0, 0.32); }
+.w-odds span { display: flex; flex-direction: column; align-items: center; }
+.w-odds span .hp { max-width: 100%; }
+.w-odds b { margin-top: -20px; font-size: 19px; position: relative; }
+
+/* ---------------------------------------------------------------- base skins */
+.w-base .w-body { display: flex; flex-direction: column; height: 540px; gap: 10px; }
+.w-base-main { flex: 1; min-height: 0; display: flex; gap: 12px; }
+.w-base-left { flex: none; width: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px; border: 5px solid var(--w-ink); border-radius: 16px; background: var(--w-studs), linear-gradient(#ffb83a, #e06a0a); background-size: 26px 26px, auto; text-align: center; }
+.w-base-pic { position: relative; width: 250px; height: 220px; display: grid; place-items: center; border: 4px solid var(--w-ink); border-radius: 14px; background: linear-gradient(var(--a), var(--b)); }
+.w-base-pic > .i3 { position: relative; }
+.w-base-left h3 { font-size: 32px; }
+.w-base-left p { font-size: 18px; }
+.w-base-left > b { font-size: 26px; }
+.w-base-left small { display: block; font-size: 15px; margin-top: 2px; }
+.w-base-right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.w-unl { align-self: center; padding: 6px 26px; font-size: 21px; border: 4px solid var(--w-ink); border-radius: 12px; background: linear-gradient(#4ab8ff, #1a6ae8); }
+.w-skins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
+.w-skins button { display: flex; align-items: center; gap: 4px; height: 124px; padding: 0 6px 0 0; overflow: hidden; border: 5px solid var(--w-ink); border-radius: 14px; background: var(--w-studs), linear-gradient(100deg, var(--a), var(--b)); background-size: 26px 26px, auto; text-align: center; }
+.w-skins button.sel { outline: 4px solid #fff; outline-offset: -8px; }
+.w-skin-pic { flex: none; width: 112px; height: 112px; overflow: hidden; display: grid; place-items: center; }
+.w-skin-pic .i3 { width: 112px !important; height: 112px !important; }
+.w-skin-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 16px; line-height: 1.05; }
+.w-skin-txt b { font-size: 21px; }
+.w-skin-txt em { font-size: 14px; }
+.w-base-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px 8px 20px; border: 5px solid var(--w-ink); border-radius: 14px; font-size: 25px; background: var(--w-studs), linear-gradient(#c8f03a, #62b812); background-size: 26px 26px, auto; }
+.w-base-foot .w-price { min-width: 190px; }
+
+/* ---------------------------------------------------------------- quests */
+.w-quests { width: 820px; }
+.w-quests .w-body { height: 510px; }
+.w-qtabs { display: flex; align-items: center; gap: 10px; padding: 0 8px 8px; font-size: 20px; }
+.w-qtabs button { height: 52px; padding: 0 22px; border: 4px solid var(--w-ink); border-radius: 12px; font-size: 22px; background: linear-gradient(#5a6070, #2e323e); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.25), 0 0 0 2px rgba(255, 255, 255, 0.1); }
+.w-qtabs button.on { background: var(--w-studs), linear-gradient(#8cff3a, #2ec81a); background-size: 22px 22px, auto; }
+.w-qtabs > span { margin-left: auto; font-variant-numeric: tabular-nums; }
+.w-qlist { display: flex; flex-direction: column; gap: 10px; }
+.w-quest { flex: none; display: flex; align-items: center; gap: 18px; padding: 12px 18px; border: 5px solid var(--w-ink); border-radius: 16px; background: var(--w-studs), linear-gradient(100deg, #3ab0ff, #1a4ad8); background-size: 26px 26px, auto; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.16); }
+.w-quest > div { flex: 1; min-width: 0; }
+.w-quest h4 { font-size: 26px; line-height: 1.1; }
+.w-quest p { font-size: 19px; }
+.w-quest > em { width: 140px; text-align: center; font-size: 18px; }
+.w-qbar { position: relative; display: grid; place-items: center; height: 34px; margin-top: 6px; border: 4px solid var(--w-ink); border-radius: 10px; background: #1a2036; overflow: hidden; font-size: 18px; }
+.w-qbar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#8cff3a, #2ec81a); }
+.w-qbar b { position: relative; }
+
+/* ---------------------------------------------------------------- someone wants to trade */
+.w-ask {
+  position: fixed; left: 50%; top: calc(70px * var(--ui, 1) + 60px); z-index: 60; translate: -50% 0; scale: var(--ui, 1); transform-origin: 50% 0; pointer-events: auto; width: max-content; max-width: calc(94 * var(--vw, 1vw) / var(--ui, 1));
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; padding: 8px 16px 8px 8px; border: 5px solid var(--w-ink); border-radius: 16px; background: linear-gradient(#2c323c, #0a0d14); font-size: 21px; animation: v-in 0.25s;
+}
+.w-ask .ws b { color: #ffe14a; }
+.w-ask .w-price { min-width: 84px; }
+
+/* a phone held sideways: the five tabs beside the window fit its height */
+
+/* ---------------------------------------------------------------- an upright phone (popfit.js) */
+.w-win.v-narrow .w-bar { padding-left: 82px; gap: 8px; height: 80px; }
+.w-win.v-narrow .w-bar h2 { font-size: 34px; }
+.w-win.v-narrow .w-bar-ico { left: 8px; width: 66px !important; height: 66px !important; top: 3px; }
+.w-win.v-narrow .w-x { width: 80px; }
+.w-win.v-narrow .w-cash { font-size: 21px; }
+.w-win.v-narrow > .w-body { order: 2; padding: 14px 8px 10px; }
+.v-narrow .w-base-main { flex-direction: column; }
+.v-narrow .w-base-left { width: auto; display: grid; grid-template-columns: 170px 1fr; gap: 2px 10px; padding: 8px; }
+.v-narrow .w-base-pic { grid-row: 1 / 4; width: 170px; height: 150px; }
+.v-narrow .w-base-pic .i3 { width: 150px !important; height: 150px !important; }
+.v-narrow .w-base-left h3 { font-size: 26px; }
+.v-narrow .w-skins button { flex-direction: column; height: 204px; padding: 0 2px; gap: 0; }
+.v-narrow .w-base-foot { flex-wrap: wrap; justify-content: center; font-size: 18px; padding-left: 10px; }
+.v-narrow .w-base-foot .w-price { min-width: 150px; font-size: 21px; }
+.v-narrow .w-qtabs { flex-wrap: wrap; }
+.v-narrow .w-qtabs button { flex: 1; padding: 0 8px; }
+.v-narrow .w-qtabs > span { width: 100%; text-align: center; }
+.v-narrow .w-quest { flex-direction: column; align-items: stretch; gap: 8px; }
+.v-narrow .w-quest > em { width: auto; }
+/* (a small phone held sideways gets the narrow windows too, but there is room for three and four across) */
+/* (rebirth on a phone held sideways: flatter, so its buttons are seen without scrolling) */
+.w-win .v-scroll { overflow-x: hidden; }
+@media (prefers-reduced-motion: reduce) { .w-rays::before, .w-run-in { animation: none; } }
+
+/* the older windows (Pets, Invite, Trails, Gears, Fuse ...) in the same dark look and letters */
+.v-win { font-family: 'Rubik', 'Fredoka', sans-serif; }
+.v-win .vs, .v-win h2, .v-win button { font-family: 'Rubik', 'Fredoka', sans-serif; font-weight: 700; }
+.v-win > .v-bar { border-radius: 12px 12px 0 0; overflow: hidden; }
+.v-win:not(.w-win):not(.np-win):not(.k-win) > .v-body { background: rgba(26, 24, 22, 0.74); border-radius: 0 0 9px 9px; color: #fff; }

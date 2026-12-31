@@ -1,0 +1,162 @@
+/* The windows of ShopPops.jsx: the lobby's shops and machines. The window itself, its bar, the panels
+   and the price button are WorldPops' (worldpop.css). */
+
+.w-bar.ice { --t: linear-gradient(#c8f4ff, #4ab4f0); }
+.s-lime { background-image: var(--w-studs), linear-gradient(#b8ff3a, #3ad01a); }
+.s-gold { background-image: var(--w-studs), linear-gradient(#ffd21a, #ff8a1a); }
+.w-price.s-violet { background: var(--w-studs), linear-gradient(#d06aff, #8a1ae8); background-size: 22px 22px, auto; }
+.s-red { background-image: var(--w-studs), linear-gradient(#ff5a5a, #d8202c); }
+.s-blue { background-image: var(--w-studs), linear-gradient(#5ac8ff, #1a6ae8); }
+.s-white { background-image: linear-gradient(#ffffff, #c4c8d0); }
+.s-grey { background: linear-gradient(#7a808c, #464b56); }
+.s-coins { display: inline-flex; align-items: center; gap: 4px; font-size: 30px; white-space: nowrap; margin-right: 6px; }
+.s-coins.raidcoin b { color: #ffd23a; }
+.s-coins.frostcoin b { color: #c8f8ff; }
+.s-add { width: 38px; height: 38px; margin-left: 6px; padding: 0; display: grid; place-items: center; border: 4px solid var(--w-ink); border-radius: 10px; font-size: 26px; line-height: 1; background: linear-gradient(#8cff3a, #2ec81a); }
+.s-hint { text-align: center; font-size: 18px; padding: 8px 0 2px; color: #ffe98a; }
+
+/* ---------------------------------------------------------------- raid */
+.w-win.s-raid { max-height: 730px; }
+.s-six { display: grid !important; grid-auto-rows: max-content; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.s-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 8px 10px; border: 5px solid var(--w-ink); border-radius: 14px; --a: #9af05a; --b: #1a9a3a; background: var(--w-studs), linear-gradient(var(--a), var(--b)); background-size: 26px 26px, auto; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.28); }
+.s-card > * { position: relative; }
+.s-card > .w-rays { position: absolute; }
+.s-card.mono { --a: #f4f4f8; --b: #17171f; }
+.s-card.cosmic { --a: #7a2af0; --b: #f0d8ff; }
+.s-card.gold { --a: #f8b01a; --b: #fff4c0; }
+.s-card.sky { --a: #8ad8ff; --b: #c8ffe0; }
+.s-card-pic { height: 142px; display: grid; place-items: center; }
+.s-card-pic > * { margin: -14px 0; }
+.s-card h3 { font-size: 23px; line-height: 1.05; white-space: nowrap; }
+.s-card p { font-size: 16px; line-height: 1.1; font-weight: 900; color: #ffb01a; -webkit-text-stroke: 4px var(--w-ink); paint-order: stroke fill; text-align: center; }
+.s-card .w-price { min-width: 160px; min-height: 48px; padding: 2px 14px; margin-top: 4px; }
+.s-pay { align-self: stretch; display: flex; gap: 8px; }
+.s-pay .w-price { flex: 1 1 0; min-width: 0; padding: 2px 6px; font-size: 23px; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- trails */
+.s-trails .w-body { padding: 26px 14px; }
+.s-row { display: flex; gap: 22px; overflow-x: auto; overflow-y: hidden; padding: 6px 12px 18px; scrollbar-color: #b45aff transparent; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
+.s-trail { flex: 0 0 292px; display: flex; flex-direction: column; align-items: center; padding: 14px 10px 12px; border: 4px solid var(--w-ink); border-radius: 12px; background: linear-gradient(#b8b8b8, #6c6c6c); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.32); }
+.s-trail.on { background: linear-gradient(#b8f08a, #4a8a2a); }
+.s-trail h3 { font-size: 30px; }
+.s-trail .i3 { margin: 4px -6px; max-width: none; }
+.s-trail-pct { font-size: 35px; line-height: 1; }
+.s-trail small { font-size: 16px; margin: 4px 0 8px; color: #ffe98a; }
+.s-trail > div { align-self: stretch; display: flex; gap: 8px; }
+.s-trail .w-price { flex: 1; min-width: 0; padding: 4px 6px; font-size: 20px; }
+
+/* ---------------------------------------------------------------- picking a hero */
+.s-pick { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: linear-gradient(#262b36, #0a0c14); }
+.s-pick-top { flex: none; display: flex; align-items: center; justify-content: space-between; font-size: 28px; padding-left: 8px; }
+.s-pick-list { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; align-content: start; }
+.s-pick-list > p { grid-column: 1 / -1; padding: 60px 20px; text-align: center; font-size: 23px; }
+.s-pick-list button { min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 4px 4px 8px; overflow: hidden; border: 4px solid var(--w-ink); border-radius: 12px; background: linear-gradient(#56607a, #262c3a); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12); font-size: 15px; line-height: 1.1; }
+.s-pick-list button:hover { filter: brightness(1.2); }
+.s-pick-list small, .s-slot small { font-size: 13px; }
+.s-pick-list em { color: #7dff2a; font-size: 14px; }
+.w-win .w-body { position: relative; }
+
+/* ---------------------------------------------------------------- grades */
+.s-grades .w-body { display: flex; flex-direction: column; height: 540px; }
+.s-grade-main { flex: 1; min-height: 0; display: flex; gap: 14px; }
+.s-grade-left { flex: 1.45; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.s-grade-hero { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; padding: 12px; border: 5px solid var(--w-ink); border-radius: 18px; background: linear-gradient(#44454f, #1c1d25); color: #fff; }
+.s-grade-hero h3 { font-size: 28px; }
+.s-grade-hero .hp { margin: -10px 0 -34px; }
+.s-grade-hero em { position: relative; font-size: 24px; color: #7dff2a; }
+.s-grade-now { display: flex; align-items: center; justify-content: center; gap: 14px; min-width: 270px; height: 70px; border: 4px solid #6a6c74; border-radius: 12px; background: #0a0a0e; font-size: 44px; animation: s-pop 0.25s; }
+.s-grade-now.none { color: #6a6a6a; font-weight: 900; font-size: 40px; }
+.s-grade-now b { font-size: 26px; color: #7dff2a; }
+@keyframes s-pop { 0% { scale: 0.8; } 60% { scale: 1.12; } }
+.s-grade-btns { flex: none; display: flex; gap: 8px; }
+.s-grade-btns .w-price { flex: 1; min-width: 0; height: 78px; font-size: 27px; padding: 4px 8px; gap: 2px; }
+.s-grade-btns .s-white { flex: 0 0 78px; }
+.s-grade-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; scrollbar-color: #8a4ad8 transparent !important; }
+.s-grade-list > div { flex: none; display: flex; align-items: center; height: 98px; border: 4px solid; border-radius: 16px; background: #1c1b22; }
+.s-grade-list > div.on { background: #3c3650; box-shadow: inset 0 0 0 3px #fff; }
+.s-grade-list .w-grad { flex: 0 0 112px; text-align: center; font-size: 50px; line-height: 1.2; }
+.s-grade-list .ws { font-size: 25px; line-height: 1.25; }
+.s-grade-list .ws b { display: block; color: #6aff3a; }
+.w-grad.many::after { background: linear-gradient(90deg, #ff6a4a, #ffe14a, #4ae88a, #4ab8ff, #c85aff); -webkit-background-clip: text; background-clip: text; }
+
+.s-ask { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; border-radius: 14px; background: rgba(4, 5, 10, 0.72); }
+.s-ask > div { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 92%; padding: 20px 28px; border: 5px solid var(--w-ink); border-radius: 18px; background: linear-gradient(#3c4152, #171a24); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2); text-align: center; animation: s-pop 0.2s; }
+.s-ask h3 { font-size: 32px; }
+.s-ask p { font-size: 18px; max-width: 440px; }
+.s-ask-two { display: flex; gap: 26px; }
+.s-ask-two > span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 26px; }
+.s-ask-two .w-price { min-width: 160px; }
+.s-goals { display: flex; gap: 10px; }
+.s-goals button { width: 96px; height: 80px; border: 5px solid; border-radius: 14px; background: #14141a; font-size: 38px; }
+.s-goals button.on { background: #4a4468; outline: 4px solid #fff; }
+
+/* ---------------------------------------------------------------- winter, and the strips below a shop's panel */
+.s-winter .w-body { background: linear-gradient(#1c3a6a, #08142c); }
+.s-ice { display: flex; align-items: stretch; gap: 16px; padding: 16px; --bg: linear-gradient(100deg, #b8f0ff, #4ab4f0); }
+.s-ice > .s-gold { background: var(--w-studs), linear-gradient(#ffe04a, #f59a0a); color: #fff; -webkit-text-stroke: 5px var(--w-ink); paint-order: stroke fill; rotate: -14deg; left: -16px; top: -12px; font-size: 24px; }
+.s-ice-block { flex: none; width: 300px; display: flex; flex-direction: column; gap: 8px; }
+.s-ice-block h3 { margin-top: 12px; display: flex; flex-direction: column; font-size: 50px; line-height: 0.95; }
+.s-ice-block h3 .ws { font-size: 27px; }
+.s-ice-block > div { flex: 1; display: grid; place-items: center; border-radius: 22px; background: rgba(8, 24, 52, 0.62); }
+.s-ice-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.s-ice-main .w-odds { background: rgba(8, 24, 52, 0.42); }
+.s-ice-buys { display: flex; gap: 14px; }
+.s-ice-buys .w-price { flex: 1; min-height: 64px; font-size: 32px; }
+.s-strip { display: flex; align-items: center; gap: 16px; margin-top: 12px; padding: 6px 16px 6px 10px; border: 5px solid var(--w-ink); border-radius: 16px; background: linear-gradient(#3e4658, #1c212e); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14); }
+.s-strip > div { flex: 1; min-width: 0; }
+.s-strip h4 { font-size: 25px; }
+.s-strip p { font-size: 18px; color: #bff4ff; }
+.s-strip i, .s-step i { display: inline-block; width: 0.62em; height: 0.72em; margin: 0 0.3em; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
+/* ---------------------------------------------------------------- carry */
+.s-more { display: flex; align-items: center; gap: 14px; overflow: hidden; --bg: linear-gradient(100deg, #ffd83a, #f59a0a); }
+.s-more > div { flex: 1; min-width: 0; text-align: center; }
+.s-more h3 { font-size: 38px; }
+.s-more small { font-size: 18px; }
+.s-step { font-size: 68px; line-height: 1.15; }
+.s-more > .s-more-buys { flex: none; display: flex; flex-direction: column; gap: 12px; }
+.s-more-buys .w-price { width: 200px; min-height: 68px; font-size: 33px; }
+
+/* ---------------------------------------------------------------- fuse, craft, world 2: a big button over the window's bottom */
+.w-win.s-foot { width: 860px; }
+.s-foot .w-body { overflow: visible !important; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 20px 62px; margin-bottom: 40px; text-align: center; }
+.s-foot h3 { font-size: 34px; }
+.s-foot p { font-size: 23px; }
+.w-price.s-go { position: absolute; bottom: -42px; left: 50%; translate: -50% 0; width: 330px; min-height: 84px; font-size: 42px; border-width: 5px; border-radius: 16px; }
+.s-slots { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 14px 0; }
+.s-slot { width: 172px; height: 214px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; overflow: hidden; border: 5px solid var(--w-ink); border-radius: 16px; background: linear-gradient(#4a4e5e, #20222c); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.14); font-size: 16px; line-height: 1.1; }
+.s-slot.full { justify-content: flex-end; padding-bottom: 8px; background: linear-gradient(#5a78b8, #22304e); }
+button.s-slot:hover { filter: brightness(1.18); }
+.s-slot.out { background: radial-gradient(#6a4aa8, #1a1230); font-size: 20px; }
+.s-q { font-size: 80px; }
+.s-to { width: 34px; height: 44px; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.s-odds { display: flex; gap: 22px; }
+.s-odds b { color: #7dff2a; }
+.s-yes { animation: w-pulse 0.9s ease-in-out infinite; }
+.w-win.s-world2 { width: 700px; }
+.s-world2 .w-body { background: linear-gradient(#3a6a1a, #0c1c08); }
+.s-world2 h3 { font-size: 42px; }
+.s-world2 p { font-size: 34px; }
+.s-no { color: #ff3a3a; }
+
+/* ---------------------------------------------------------------- an upright phone */
+.v-narrow .s-coins { font-size: 22px; gap: 0; margin: 0; }
+.v-narrow .s-coins .i3 { width: 36px !important; height: 36px !important; }
+.w-win.s-foot.v-narrow > .w-body { padding: 18px 10px 58px; }
+.v-narrow .s-six { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.v-narrow .s-card h3 { font-size: 19px; }
+.v-narrow .s-grade-main, .v-narrow .s-ice, .v-narrow .s-more { flex-direction: column; }
+.v-narrow .s-grade-left, .v-narrow .s-grade-list { flex: 1 1 0; }
+.v-narrow .s-grade-hero .hp { margin: -30px 0; scale: 0.8; }
+.v-narrow .s-ice-block, .v-narrow .s-ice-main, .v-narrow .s-more > div { width: 100%; flex: none; }
+.v-narrow .s-ice-block > div { height: 220px; overflow: hidden; }
+.v-narrow .s-ice .hp { width: 84px !important; height: 84px !important; }
+.v-narrow .s-more > .s-more-buys { flex-direction: row; justify-content: center; }
+.v-narrow .s-slots { flex-wrap: wrap; }
+.v-narrow.s-fuse .s-slot:not(.out) { width: 134px; }
+.v-narrow.s-fuse .s-to { flex-basis: 34px; margin: 0 200px; rotate: 90deg; }
+.v-narrow .s-strip { flex-wrap: wrap; justify-content: center; }
+.v-narrow .s-odds { flex-direction: column; gap: 0; }
+html.short .v-narrow .s-grade-main, html.short .v-narrow .s-ice, html.short .v-narrow .s-more { flex-direction: row; }
+html.short .v-narrow .s-ice-block, html.short .v-narrow .s-ice-main, html.short .v-narrow .s-more > div { width: auto; flex: 1 1 0; }
+.v-narrow .s-goals { flex-wrap: wrap; justify-content: center; }

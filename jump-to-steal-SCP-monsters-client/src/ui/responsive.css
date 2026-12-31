@@ -1,0 +1,398 @@
+/* Everything on screen sized to the screen it is on (the numbers come from fit.js):
+     --ui    the HUD (1 on 1280 x 720)          --pop  the popups
+     --tab   the games tablet                   --touch the touch controls
+     --vw / --vh  1% of the visible screen in px
+     --bar   the height of Boxity's menu bar      --uh  1% of the height under it
+   The HUD pieces keep their corner: each one grows or shrinks round the corner (or edge) it is
+   pinned to, so nothing slides off the screen or onto anything else. The popups and the tablet
+   shrink as a whole (their insides keep their layout) and are never bigger than the screen.
+   Loaded after every other style sheet. */
+
+:root {
+  --ui: 1; --pop: 1; --tab: 1; --touch: 1; --vw: 1vw; --vh: 1vh; --uh: 1vh; --bar: 0px;
+  /* the phone's notch and rounded corners */
+  --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
+  --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+  /* where the hotbar sits (the carry button and notices go above it) */
+  --hotbar-b: calc(12px * var(--ui) + var(--sb));
+}
+
+/* ---------------------------------------------------------------- the HUD
+   fit.js works out where every piece goes (round Boxity's own menu bar and chat, round the touch
+   controls, and never on each other); here each piece takes its place. */
+.hub-left, .hub-right { transform: none; }
+
+/* right: Set Jump, Jail Guards and the turning offer */
+.hub-profile { top: var(--pfy); right: calc(8px + var(--sr)); scale: var(--ps); transform: none; transform-origin: 100% 0; height: 44px; }
+html.compact .hub-pname { max-width: 84px; font-size: 16px; }
+html.compact .hub-ping { display: none; }
+.hub-right.vh-right { top: var(--ry); right: calc(14px * var(--ui) + var(--sr)); scale: var(--rs); transform-origin: 100% 0; }
+html.touch .hub-right.vh-right { right: calc(4px + var(--sr)); }
+html.one-offer .vh-offer { display: none; }
+/* (a phone or tablet held sideways has no height for one more button: the coil's switch stands left of Set Jump) */
+html.touch.landscape .vh-coil { position: absolute !important; right: calc(100% + 14px); top: 33px; margin: 0; }
+html.touch .vh-how { font-size: 20px; }
+/* (however small the screen, the letters stay readable) */
+.vh-offer .vh-price { font-size: max(16px, calc(10.5px / var(--rs, 1))); }
+.vh-custom .max { font-size: max(18px, calc(10.5px / var(--rs, 1))); }
+html.dock .vh-badge { font-size: 17px; }
+.vh-slot span:not(.i3) { font-size: max(14px, calc(10px / var(--ui))); }
+.vh-slot i { font-size: max(11px, calc(9.5px / var(--ui))); }
+.hub-ping { font-size: max(14px, calc(10px / var(--ps, 1))); }
+.hub-mute { padding: 7px; margin: -5px -8px -5px -4px; }
+html.touch .hub-mute { padding: 10px; margin: -8px -12px -8px -8px; }
+html.touch .vh-friends { padding: 6px 4px 6px 12px !important; margin: -3px 0; }
+
+/* the goal: over the row of buttons, or (no touch) at the top under your Cash */
+.vh-cash { left: 50%; top: var(--cy, 6px); translate: -50% 0; scale: var(--ui); transform-origin: 50% 0; }
+.vh-goal { left: var(--gx); bottom: var(--gb); width: calc(var(--gw) / var(--gk)); translate: -50% 0; scale: var(--gk); transform-origin: 50% 100%; }
+html:not(.touch) .vh-goal { bottom: auto; top: var(--gt, 80px); transform-origin: 50% 0; }
+/* (on the treadmill STOP TRAINING stands in its place) */
+.hub-hud:has(.hub-stop) .vh-goal { display: none; }
+
+/* top middle: the running boosts and the feed */
+.hub-top { left: var(--tx); top: var(--ty); width: calc(var(--tw) / var(--ui)); scale: var(--ui); transform-origin: 0 0; }
+.hub-earn { font-size: 24px; }
+.hub-title { font-size: 46px; }
+.hub-offline { font-size: 34px; }
+.hub-feed-line { font-size: 21px; }
+.hub-guide { max-width: min(620px, calc(88 * var(--vw) / var(--ui))); }
+.hub-guide-text { font-size: 20px; }
+
+/* left: the four buttons; under them the Jump switch, your Jump and Friend Boost */
+.hub-left.vh-left { left: calc(26px * var(--ui) + var(--sl)); top: var(--ly); scale: var(--ls); transform-origin: 0 0; }
+.vh-lower { left: calc(14px * var(--ui) + var(--sl)); bottom: calc(10px * var(--ui) + var(--sb)); scale: var(--ui); transform-origin: 0 100%; }
+
+/* the buttons in one row along the bottom (touch screens, and small windows with Boxity's chat) */
+html.dock .hub-left.vh-left { display: contents; }
+.vh-stats { right: calc(18px * var(--ui) + var(--sr)); bottom: calc(14px * var(--ui) + var(--sb)); scale: var(--ui); transform-origin: 100% 100%; }
+/* (an open window is see-through: what would lie right behind it makes room) */
+html:is(.touch, .dock).pop-open :is(.vh-tiles, .vh-daily), html.touch.pop-blur .vh-goal, html.touch.pop-blur :is(.vh-right, .vh-stats, .vh-lower) { visibility: hidden; }
+/* (faded, not removed: a finger still on the joystick must be able to let go of it) */
+html.pop-blur .mobile-controls > * { opacity: 0; pointer-events: none; }
+/* (a phone: in the top left corner, the two tiles to their right, see fit.js) */
+html.touch .vh-stats { right: auto; bottom: auto; left: var(--stl); top: var(--stt); scale: clamp(0.62, var(--ui), 1); transform-origin: 0 0; }
+html.touch.pop-open .vh-lower { visibility: hidden; }
+html.dock .vh-hotbar { display: none; }
+html.dock .vh-tiles {
+  position: absolute; left: var(--dx); bottom: calc(8px + var(--sb)); translate: -50% 0; z-index: 6; pointer-events: auto;
+  display: flex; flex-direction: row; gap: 5px;
+}
+/* (the calendar: over the row's left end) */
+html.dock .vh-daily { left: calc(12px + var(--sl)); top: calc(var(--stt) + 140px * clamp(0.62, var(--ui), 1)); bottom: auto; scale: max(var(--ui), 0.68); transform-origin: 0 0; pointer-events: auto; }
+html.dock.touch.landscape .vh-daily { left: calc(var(--stl) + 150px * clamp(0.62, var(--ui), 1)); top: calc(var(--stt) + 48px * clamp(0.62, var(--ui), 1)); }
+html.dock .vh-tile { flex: none; zoom: var(--dz); }
+html.dock .vh-tile.bat { display: block; }
+html.dock .vh-tile > span.kt { font-size: 23px; }
+html.dock .vh-badge { right: -5px; top: -10px; }
+html.dock:not(.touch) .vh-lower { bottom: calc(18px * var(--ui) + var(--sb)); }
+
+.hub-notice { bottom: calc(var(--hotbar-b) + 80px * var(--ui)); scale: var(--ui); transform-origin: 0 100%; }
+.hub-carry { bottom: calc(var(--hotbar-b) + 128px * var(--ui)); scale: var(--ui); transform-origin: 0 100%; }
+.hub-top .hub-toast { position: static; transform: none; scale: none; animation: hub-pop-plain 0.3s ease-out; margin: 2px auto 0; font-size: 26px; max-width: 100%; }
+.hub-notice, .hub-toast { font-size: 30px; }
+.hub-notice, .hub-toast, .hub-carry { white-space: normal; text-align: center; width: max-content; max-width: calc(92 * var(--vw) / var(--ui)); }
+.hub-prompt { scale: var(--ui); transform-origin: 0 0; }
+
+/* the treadmill and the hatch buttons */
+.hub-step { scale: var(--ui); transform-origin: 0 0; font-size: 48px; }
+.hub-tap { scale: var(--ui); transform-origin: 0 0; }
+.hub-steppop { scale: var(--ui); transform-origin: 0 0; }
+.hub-stop { left: var(--gx); bottom: calc(var(--gb) + 26px * var(--gk)); scale: var(--ui); transform-origin: 0 100%; }
+.hub-rainbow { right: calc(214px * var(--ui) + var(--sr)); scale: var(--ui); transform-origin: 100% 0; }
+.hub-only { right: calc(260px * var(--ui) + var(--sr)); top: calc(41% + 72px * var(--ui)); scale: var(--ui); transform-origin: 100% 0; }
+.hub-only.hatch { right: calc(280px * var(--ui) + var(--sr)); top: calc(34% + 72px * var(--ui)); }
+
+/* ---------------------------------------------------------------- touch screens
+   The joystick has the bottom left, Jump and Action the bottom right. */
+.joystick { left: calc(28px + var(--sl)); bottom: calc(28px + var(--sb)); scale: var(--touch); transform-origin: 0 100%; }
+.touch-btn { scale: var(--touch); transform-origin: 100% 100%; }
+.touch-btn.jump { right: calc(30px + var(--sr)); bottom: calc(34px + var(--sb)); }
+.touch-btn.action { right: calc(30px + 110px * var(--touch) + var(--sr)); bottom: calc(60px + var(--sb)); }
+
+.joystick { left: calc(18px + var(--sl)); bottom: var(--ctl); }
+.touch-btn.jump { right: calc(18px + var(--sr)); bottom: var(--ctl); }
+.touch-btn.action { right: var(--ar); bottom: var(--ab); }
+/* the Jump switch and Friends Boost: over the joystick, or over the row of buttons */
+html.touch .vh-lower { left: var(--sx); bottom: var(--sy); scale: max(var(--ui), 0.6); }
+html.touch.landscape .vh-lower { flex-direction: row; align-items: flex-end; gap: 14px; }
+/* over those, one above the other: a notice, what you carry */
+html.touch .hub-stop { scale: max(var(--ui), 0.75); }
+html.touch .hub-notice { bottom: var(--ny); }
+html.touch .hub-carry { bottom: calc(var(--ny) + 74px * var(--ui)); scale: max(var(--ui), 0.7); padding: 12px 22px; box-sizing: border-box; max-width: calc(92 * var(--vw) / max(var(--ui), 0.7)); }
+html.touch .hub-step { scale: max(var(--ui), 0.62); top: 30%; }
+/* (a phone: what is of no use just then makes room for it) */
+html.compact .hub-hud:has(.hub-stop) .vh-lower, html.short.touch .hub-hud:has(.hub-carry) .vh-lower { visibility: hidden; }
+.vh-offer { transition: transform 0.12s, opacity 0.2s; }
+html.compact.portrait .hub-hud:has(.hub-carry, .hub-stop, .hub-notice) .vh-offer, html.compact.portrait .hub-hud:has(.hub-carry) .vh-custom, html.compact.portrait .hub-hud:has(.hub-stop) .vh-jail { opacity: 0; pointer-events: none; }
+html.compact.portrait .hub-step { left: max(50%, 186px); }
+html.short.touch .hub-step { top: 27%; }
+/* the x2 passes on the treadmill and at a growing block: on the left, over the Jump switch */
+html.touch .hub-rainbow { right: auto; left: calc(var(--nx) + 4px); top: auto; bottom: calc(var(--ny) + 20px); scale: max(var(--ui), 0.6); transform-origin: 0 100%; }
+html.touch .hub-only, html.touch .hub-only.hatch { right: auto; left: calc(var(--nx) + 10px); top: auto; bottom: var(--ny); scale: max(var(--ui), 0.62); transform-origin: 0 100%; }
+html.touch .hub-stop { white-space: nowrap; }
+html.short.touch .hub-rainbow { bottom: calc(var(--ny) - 22px); scale: max(var(--ui), 0.56); }
+html.short.touch .hub-only, html.short.touch .hub-only.hatch { bottom: calc(var(--ny) - 42px); }
+
+/* ---------------------------------------------------------------- popups
+   They shrink as a whole and are never wider or taller than the screen (their insides scroll). */
+.p3-win, .hub-modal { zoom: var(--pop); }
+.p3-win { width: min(1000px, calc(94 * var(--vw) / var(--pop))); max-height: calc(94 * var(--uh) / var(--pop)); }
+.p3-win.welcome, .p3-win.rebirth { width: min(640px, calc(92 * var(--vw) / var(--pop))); }
+.p3-win.index, .p3-win.sell { width: min(900px, calc(94 * var(--vw) / var(--pop))); }
+.p3-win.framefull { width: min(720px, calc(92 * var(--vw) / var(--pop))); }
+.p3-win.community { width: min(820px, calc(92 * var(--vw) / var(--pop))); }
+.p3-win.trails { width: min(980px, calc(94 * var(--vw) / var(--pop))); }
+/* the trail shop's "equip a trail" line above the window stays on the screen */
+.p3-win.trails { margin-top: 56px; max-height: calc(80 * var(--vh) / var(--pop)); }
+.p3-trail-hint { white-space: normal; text-align: center; width: max-content; max-width: 100%; }
+.hub-modal { width: min(640px, calc(92 * var(--vw) / var(--pop))); max-height: calc(80 * var(--vh) / var(--pop)); }
+
+/* the Eggs / Pets panels open beside the right-side buttons and fit on the screen */
+.p3-side-panel {
+  zoom: var(--pop);
+  right: calc((14px + 70px) * var(--ui) / var(--pop) + var(--sr) / var(--pop));
+  width: min(440px, calc((100 * var(--vw) - 100px * var(--ui) - 70px) / var(--pop)));
+}
+.p3-panel-list { max-height: calc(46 * var(--vh) / var(--pop)); min-height: 0; }
+html.short .p3-side-panel { top: calc((var(--bar) + 10px) / var(--pop)); }
+html.short .p3-panel-list { max-height: calc((62 * var(--vh) - var(--bar)) / var(--pop)); }
+
+/* ---------------------------------------------------------------- the games tablet
+   One size inside (860 x 570, as the games are drawn for), shrunk as a whole to fit the screen. */
+.tab-wrap { overflow: hidden; }
+.tab-device {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; scale: var(--tab);
+  width: 860px; height: 570px; max-height: none; aspect-ratio: auto;
+}
+.tab-device { padding: 22px 26px; border-radius: 34px; }
+.tab-grid { grid-template-columns: repeat(5, 1fr); gap: 22px; }
+.tab-icon-art { width: 96px; }
+.tab-title { font-size: 42px; }
+.tab-sub { font-size: 18px; }
+.tab-icon-name { font-size: 16px; }
+.tab-card h3 { font-size: 34px; }
+.tab-card p { font-size: 17px; }
+.tab-big { font-size: 64px; }
+.tab-close { width: 52px; height: 52px; font-size: 24px; }
+
+/* ---------------------------------------------------------------- the loading page */
+.loading-center { max-width: 94vw; }
+.loading-title { flex-wrap: wrap; justify-content: center; }
+
+/* (a grid would size a zoomed window by the screen's unzoomed height: the window is centred with flex) */
+.p3-wrap, .hub-modal-wrap { display: flex; align-items: center; justify-content: center; padding-top: var(--bar); box-sizing: border-box; }
+/* (an upright phone: the older windows' columns go under each other) */
+html.portrait .p3-ff { flex-direction: column; }
+html.portrait .p3-ff-text h3 { font-size: 24px; }
+html.compact .p3-steps { gap: 6px; }
+html.compact .p3-step { padding: 6px 4px; min-width: 0; }
+/* fingertip-sized buttons and readable small print in the windows of a phone */
+html.touch .hub-tap small { font-size: 20px; bottom: -28px; }
+html.short .v-plus.v-slots { height: 42px; font-size: 21px; }
+/* (--inv: 1 / the window's size, see popfit.js) */
+html.touch .k-small small { font-size: max(14px, calc(9px * var(--inv, 1))); }
+html.touch .w-run em { font-size: max(16px, calc(9.5px * var(--inv, 1))); }
+html.touch .w-skin-txt em { font-size: max(14px, calc(9.5px * var(--inv, 1))); }
+html.compact .p3-empty { font-size: max(16px, calc(10px / var(--pop))); }
+html.compact .p3-win.community :is(b, p, small, span) { font-size: max(19px, calc(9.5px / var(--pop))); }
+.v-narrow .s-add { width: 48px; height: 48px; }
+.v-narrow .v-plus.v-slots { height: 48px; font-size: 21px; }
+.v-narrow .w-skin-txt em { font-size: 16px; }
+.v-narrow .k-pack-in b { font-size: max(14px, calc(9px * var(--inv, 1))); }
+/* (Base Skins: the whole window scrolls, its lower bar stays in sight) */
+.v-narrow.v-fit .w-base-main { flex: 1 0 auto; }
+.v-narrow.v-fit .w-base-foot { position: sticky; bottom: 0; z-index: 2; }
+.v-narrow.v-fit.w-base > .w-body { padding-bottom: 0; }
+.v-narrow .w-base-foot { flex-wrap: nowrap; }
+.v-narrow .w-base-foot .w-price { min-width: 126px; padding: 4px 8px; }
+/* (held sideways there is room for both coins on the title's own line) */
+html.short .w-win.v-narrow:has(.s-coins) .w-bar { flex-wrap: nowrap; height: 80px; padding: 0 0 0 82px; }
+html.short .w-win.v-narrow:has(.s-coins) .w-bar h2 { flex: 1 1 auto; }
+html.short .w-win.v-narrow:has(.s-coins) .w-bar .w-cash { margin-right: 0; }
+html.short .w-win.v-narrow:has(.s-coins) .w-bar .w-x { order: 4; }
+/* (a phone: only the newest line of the feed) */
+html.compact .hub-feed-line:not(:last-child) { display: none; }
+html.short .hub-feed-line { white-space: normal; text-align: center; }
+.v-win.s-fuse small { font-size: 21px; }
+html.compact .p3-sell-side .p3-btn.small, html.compact .p3-side-panel .p3-btn.small { font-size: 21px; min-height: calc(30px / var(--pop)); }
+html.compact .p3-sell-side { width: 190px; }
+html.compact .p3-panel-close { width: calc(38px / var(--pop)); height: calc(38px / var(--pop)); left: calc(-44px / var(--pop)); }
+html.compact .p3-step-line { font-size: 20px; }
+/* (Base Skins on a phone held sideways: the picture small, so its name and price are seen under it) */
+html.short .w-base:not(.v-narrow) .w-base-left { padding: 8px; gap: 5px; width: 300px; }
+html.short .w-base .w-base-pic { height: 108px; width: 130px; }
+html.short .w-base .w-base-pic .i3 { width: 104px !important; height: 104px !important; }
+html.compact .p3-win h2 ~ button { min-width: calc(36px / var(--pop)); min-height: calc(36px / var(--pop)); }
+.p3-win { flex: none; }
+/* the windows' insides: as tall as the window lets them be (under its title bar) */
+.p3-shop { height: min(620px, calc(88 * var(--vh) / var(--pop) - 84px)); }
+.p3-sell { height: min(440px, calc(88 * var(--vh) / var(--pop) - 150px)); }
+/* held upright there is room for more of them */
+html.portrait .p3-shop { height: calc(80 * var(--vh) / var(--pop) - 84px); }
+html.portrait .p3-sell { height: calc(76 * var(--vh) / var(--pop) - 150px); }
+
+/* ---------------------------------------------------------------- the fight tip at the start
+   (bottom of the screen, over the hotbar and the notices) */
+.hub-fight-tip {
+  position: absolute; left: 50%; bottom: calc(var(--hotbar-b) + 180px * var(--ui)); transform: translateX(-50%); scale: var(--ui); transform-origin: 0 100%;
+  display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(92 * var(--vw) / var(--ui)); padding: 8px 18px;
+  border-radius: 40px; border: 3px solid #14141a; background: linear-gradient(#ff7a3a, #d8261a);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.4), 0 0 22px rgba(255, 120, 60, 0.6);
+  animation: hub-tip-in 0.4s cubic-bezier(0.2, 1.6, 0.4, 1), hub-tip-out 0.4s ease-in 4.1s forwards;
+  pointer-events: none;
+}
+.hub-fight-text { font-size: 22px; text-align: center; color: #fff; -webkit-text-stroke: 2px #14141a; paint-order: stroke fill; }
+.hub-fight-text .hm { color: #ffe14a; }
+.hub-fight-text .sw { color: #5ff4ff; }
+.hub-fight-ico { display: grid; animation: hub-tip-swing 0.5s ease-in-out infinite alternate; }
+.hub-fight-ico:last-child { animation-direction: alternate-reverse; }
+@keyframes hub-tip-in { from { transform: translateX(-50%) translateY(30px) scale(0.6); opacity: 0; } }
+@keyframes hub-tip-out { to { transform: translateX(-50%) translateY(16px); opacity: 0; } }
+@keyframes hub-tip-swing { from { transform: rotate(-18deg); } to { transform: rotate(14deg); } }
+
+/* the goal bar stays still while its numbers change (Speed on the treadmill): it only pops in when
+   a new step starts, and the digits all take the same width so the text does not jiggle */
+.hub-guide-text { font-variant-numeric: tabular-nums; transition: none; }
+
+/* ---------------------------------------------------------------- reconnecting (small, top centre)
+   The game carries on underneath while the connection comes back. */
+.hub-netdown {
+  position: absolute; left: 50%; top: calc(4px * var(--ui) + var(--ty, 0px)); transform: translateX(-50%); scale: var(--ui); transform-origin: 0 0; z-index: 7;
+  display: flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 20px; font-size: 16px; color: #fff;
+  background: rgba(20, 22, 30, 0.85); border: 2px solid #ffd23a; -webkit-text-stroke: 0; pointer-events: none;
+}
+.hub-netdown-spin { width: 14px; height: 14px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.25); border-top-color: #ffd23a; animation: hub-spin 0.8s linear infinite; }
+@keyframes hub-spin { to { rotate: 360deg; } }
+
+/* ---------------------------------------------------------------- the popup windows (popfit.js)
+   Every window is centred on the screen and scaled to fit it (--fs). On an upright phone a wide
+   window is laid out narrower (v-narrow) so its letters stay big enough; a window taller than the
+   screen gets a scrolling body (v-fit, --fh), and the list windows fill the phone's height (v-tall). */
+.v-wrap > .v-win {
+  position: absolute; left: calc(50% + var(--fx, 0px)); top: calc(50% + var(--fy, 0px)); translate: -50% -50%; margin: 0;
+  scale: var(--fs, var(--pop, 1)); max-width: none;
+}
+/* the X: never smaller than a fingertip, and a tap just beside it counts too */
+.v-win .w-x, .v-win .np-x, .v-win .v-x, .v-win .k-x { scale: var(--xk, 1); transform-origin: 50% 50%; }
+html.touch .v-win :is(.w-x, .np-x, .v-x, .k-x)::after { content: ''; position: absolute; inset: calc(-8px * var(--inv, 1)); }
+.v-wrap > .v-win.v-fit { max-height: var(--fh) !important; }
+.v-wrap > .v-win > .v-bar { flex-shrink: 0; }
+.v-wrap > .v-win.v-tall { height: var(--fh); }
+.v-wrap > .v-win.v-fit > .v-body { height: auto !important; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.v-wrap > .v-win.v-fit .v-pets-main { height: auto; min-height: 320px; }
+.v-wrap > .v-win.v-tall .v-pets-main { flex: 1; }
+.v-wrap > .v-win.v-tall > .v-body:has(.v-pets-main) { display: flex; flex-direction: column; }
+
+/* a phone held sideways: no line over the window, it would lie under Boxity's menu bar */
+html.short .sp-caption { display: none; }
+
+/* laid out narrower (an upright phone) */
+.w-win.v-narrow .s-coins { font-size: 19px; }
+.w-win.v-narrow .s-coins .i3 { width: 28px !important; height: 28px !important; }
+/* (the shop's own coins beside your dollars: both on a second line) */
+.w-win.v-narrow:has(.s-coins) .w-bar { flex-wrap: wrap; height: auto; padding: 8px 10px 12px 78px; row-gap: 6px; }
+.w-win.v-narrow:has(.s-coins) .w-bar h2 { flex: 1 1 60%; }
+.w-win.v-narrow:has(.s-coins) .w-bar .w-x { order: 1; }
+.w-win.v-narrow:has(.s-coins) .w-bar .w-cash { order: 2; height: 42px; margin-right: auto; }
+.w-win.v-narrow:has(.s-coins) .w-bar .s-coins { order: 3; }
+.v-narrow .v-bar { flex-wrap: wrap; height: auto; min-height: 74px; row-gap: 0; }
+.v-narrow .v-bar h2 { font-size: 40px; }
+.v-narrow .v-bar > .v-x { align-self: auto; height: 64px; }
+.v-narrow .v-tabs { order: 9; flex: 1 0 calc(100% - 20px); margin: 0 20px 10px 0; overflow-x: auto; scrollbar-width: none; }
+.v-narrow .v-tabs button { flex: 1 0 auto; font-size: 18px; padding: 8px 10px; }
+.v-narrow .v-count { font-size: 26px; }
+.v-narrow .v-scroll { padding: 4px 10px 18px; }
+/* the shop's cards: the art above, the odds and buys centred under it */
+.v-narrow .v-blockcard { flex-direction: column; text-align: center; gap: 6px; }
+.v-narrow .v-card-art { flex: none; }
+.v-narrow .v-card-main { align-items: center; width: 100%; }
+.v-narrow .v-odds, .v-narrow .v-buys { justify-content: center; }
+.v-narrow .v-row.two { grid-template-columns: 1fr; }
+.v-narrow .v-row.three, .v-narrow .v-row.four { grid-template-columns: repeat(2, 1fr); }
+.v-narrow .v-small { flex-wrap: wrap; justify-content: center; }
+.v-narrow .v-pack-items, .v-narrow .v-bundle { flex-wrap: wrap; justify-content: center; }
+/* rebirth */
+.v-narrow.v-rebirth .v-body { padding: 14px 16px 12px; }
+.v-narrow .v-rb-tile { width: 200px; }
+.v-narrow .v-rb-bar { margin: 0 6px; }
+.v-narrow .v-rb-btns { margin: 18px 4px 0; gap: 14px; }
+.v-narrow .v-rb-btns button > span { font-size: 28px; }
+.v-narrow .v-rb-warn, .v-narrow .v-rb-keep { font-size: 26px; }
+/* index */
+.v-narrow .v-index-grid { grid-template-columns: repeat(2, 1fr); }
+/* daily: two days a row, the big last day across the bottom */
+.v-narrow .v-days { grid-template-columns: repeat(2, 1fr); grid-template-rows: none; }
+.v-narrow .v-day { min-height: 210px; }
+.v-narrow .v-day.big { grid-column: 1 / -1; grid-row: auto; }
+/* pets: the chosen pet above the grid */
+.v-narrow .v-pets-main { flex-direction: column; }
+.v-narrow .v-pets-left { flex: none; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.v-narrow .v-pets-grid { min-height: 300px; justify-content: center; }
+.v-narrow .v-pets-top { flex-wrap: wrap; gap: 10px 20px; }
+.v-narrow .v-pets-foot { flex-wrap: wrap; }
+/* invite */
+/* the stall lists (trails, gears) */
+.v-narrow .v-lrow { gap: 14px; padding: 10px 12px 10px 16px; flex-wrap: wrap; justify-content: center; }
+.v-narrow .v-lrow-txt { min-width: 200px; }
+.v-narrow .v-lrow-txt b { font-size: 32px; }
+.v-narrow .v-lrow-txt .dim { font-size: 24px; }
+.v-narrow .v-bigbuy { width: 200px; height: 76px; }
+.v-narrow .v-bigbuy b { font-size: 34px; }
+
+/* offline earnings: the two buttons stack on a narrow screen */
+html.portrait .v-offline-btns { flex-wrap: wrap; justify-content: center; max-width: calc(94 * var(--vw) / var(--pop)); }
+
+/* the Index's mutation buttons: just left of the window, shrunk to the screen's height if need be */
+.v-wrap > .v-index-side { left: auto; right: calc(50% + 410px * var(--pop, 1) + 12px); transform: none; translate: 0 -50%; scale: var(--side, var(--pop, 1)); transform-origin: right center; }
+
+/* ---- the hero / stall popups laid out narrower on an upright phone (popfit.js adds v-narrow) */
+/* the title bar: smaller title; on the stall popups the cash box goes onto a second line */
+.v-narrow .np-bar { padding-left: 96px; }
+.v-narrow .np-bar h2 { font-size: 40px; }
+.v-narrow .np-bar-ico > svg { width: 72px !important; height: 72px !important; }
+.v-narrow .sp-bar { flex-shrink: 0; flex-wrap: wrap; height: auto; min-height: 84px; padding-top: 8px; padding-bottom: 8px; row-gap: 6px; }
+.v-narrow .sp-bar .np-x { order: 2; margin-left: auto; }
+.v-narrow .sp-money { order: 3; flex: 1 0 100%; margin-left: 0; justify-content: flex-end; }
+.v-narrow .sp-caption { font-size: 30px; }
+/* the stall rows: picture and words on top, the buttons under them */
+.v-narrow .sp-row { flex-wrap: wrap; row-gap: 10px; padding: 10px 12px; }
+.v-narrow .sp-info { flex: 1 1 260px; }
+.v-narrow .sp-name { font-size: 36px; }
+.v-narrow .sp-acts { flex: 1 0 100%; justify-content: flex-end; }
+.v-narrow .sp-buy { flex: 1 1 0; min-width: 0; }
+.v-narrow .sp-buy.big { flex: none; }
+.v-narrow .sp-foot { flex-wrap: wrap; justify-content: center; }
+.v-narrow .sp-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+/* in a window that fills the phone's height the list scrolls in the window's body */
+.v-tall .sp-scroll { max-height: none; }
+/* the shop: the starter pack's hero above its items */
+.v-narrow .np-starter { flex-direction: column; }
+.v-narrow .np-hero-box { flex: none; min-height: 280px; }
+.v-narrow .np-starter-head { flex-wrap: wrap; justify-content: center; }
+.v-narrow .np-starter-head h3 { font-size: 44px; }
+.v-narrow .np-card.wide { flex-wrap: wrap; justify-content: center; }
+.v-narrow .np-card.wide .np-price { width: 100%; }
+.v-narrow .np-mega-tags { flex-wrap: wrap; gap: 6px 16px; }
+/* the index: three to a row, so the names fit */
+.v-narrow .np-index-grid { grid-template-columns: repeat(3, 1fr); }
+.v-narrow .np-cell-name { font-size: 22px; }
+.v-narrow .np-count { font-size: 30px; }
+/* daily: the six days in a grid, the big seventh day across under them */
+.v-narrow .np-days { flex-direction: column; }
+.v-narrow .np-day.big { min-height: 230px; }
+.v-narrow .np-claim { font-size: 22px; }
+/* rebirth: the two money tiles one over the other */
+.v-narrow .np-rb { flex-direction: column; align-items: center; gap: 4px; }
+.v-narrow .np-rb-arrow { rotate: 90deg; padding: 0; }
+.v-narrow .np-rb-tile { min-width: 0; width: 100%; }
+.v-narrow .np-rb-col { width: 100%; }
+.v-narrow .np-rb-btns { gap: 20px; flex-wrap: wrap; justify-content: center; }
+.v-narrow .np-rb-warn { font-size: 32px; text-align: center; }
+.v-narrow .np-rb-bar b { font-size: 28px; }
+
+/* a weak device (see QualityManager): the endless little animations of the buttons and menus play once
+   and rest, so all its time is left for the game itself */
+[data-graphics='low'] #root *:not(.hub-netdown-spin):not(.hp-wait):not(.w-run-in),
+[data-graphics='lite'] #root *:not(.hub-netdown-spin):not(.hp-wait):not(.w-run-in),
+[data-graphics='rescue'] #root *:not(.hub-netdown-spin):not(.hp-wait):not(.w-run-in) { animation-iteration-count: 1 !important; }

@@ -1,0 +1,78 @@
+/* The HUD in the look of the reference video of 31 December (see VidHud.jsx); loaded last. The sizes are the
+   video's at 1280 x 720; fit.js scales every piece. */
+
+/* ---------------------------------------------------------------- left: Shop, Rebirth, Index */
+.vh-tiles { grid-template-columns: 88px; gap: 14px; }
+.vh-tile { width: 88px; height: 88px; border-width: 3.500px; border-radius: 7px; background-size: 20px 20px, auto; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.2); }
+.vh-tile.shop { --a: #ffd23a; --b: #f08024; } .vh-tile.rebirth { --a: #f45a5a; --b: #c82c3c; } .vh-tile.index { --a: #4adcff; --b: #1c9cf4; } .vh-tile.coil { display: none; --a: #a8abb4; --b: #6a6e7a; } .vh-tile.coil.on { --a: #c86aff; --b: #7c1cdc; }
+.vh-tile > .i3 { top: 7px; } .vh-tile.rebirth > .i3 { top: 11px; } .vh-tile.index > .i3 { top: 4px; }
+.vh-tile > span.kt { bottom: 8px; font-size: 18px; }
+.vh-tile > b.kt { position: absolute; left: -10px; right: -10px; top: -13px; text-align: center; font-size: 23px; line-height: 1; }
+.vh-shine { position: absolute; inset: 0; overflow: hidden; border-radius: 4px; background: repeating-conic-gradient(rgba(255, 255, 255, 0.4) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(#000 10%, transparent 72%); mask: radial-gradient(#000 10%, transparent 72%); }
+.vh-daily { left: calc(100% + 16px); bottom: auto; top: 8px; }
+html:not(.dock).pop-blur :is(.vh-tiles, .vh-daily) { visibility: hidden; }
+html.pop-blur .vh-goal { visibility: hidden; }
+html.dock .vh-tile.coil { display: block; } html.dock .vh-tile { zoom: calc(var(--dz) * 1.09); } html.dock .vh-tile > span.kt { font-size: 21px; }
+
+/* ---------------------------------------------------------------- bottom left: the Jump switch, your numbers, Friends Boost */
+.vh-lower { gap: 7px; }
+.vh-switch { align-items: flex-start; gap: 3px; font-size: 18px; } .vh-switch span b { color: #ff7a7a; } .vh-switch.on span b { color: #a4f43a; }
+.vh-switch i { width: 92px; height: 32px; border-width: 3px; background: rgba(40, 40, 40, 0.72); } .vh-switch.on i { background: linear-gradient(90deg, rgba(40, 44, 40, 0.8), rgba(74, 90, 66, 0.8)); }
+.vh-switch u { left: -1px; top: -1px; width: 28px; height: 28px; border-width: 2px; } .vh-switch.on u { left: 59px; background: linear-gradient(#a4fb52, #6ee83a); }
+.vh-nums { display: flex; flex-direction: column; gap: 1px; pointer-events: none; font-variant-numeric: tabular-nums; }
+.vh-nums > div, .vh-stats > div { position: relative; display: flex; align-items: center; gap: 7px; height: 38px; font-size: 27px; }
+.vh-nums .i3 { margin: -4px 0; } :is(.vh-nums, .vh-stats) .money b { color: #8cf43a; } .vh-nums .money { font-size: 34px; height: 42px; } :is(.vh-nums, .vh-stats) .speed b { color: #7ae8ff; } :is(.vh-nums, .vh-stats) .jump b { color: #ffe04a; }
+:is(.vh-nums, .vh-stats) small { font-size: 16px; } .vh-nums em { position: absolute; left: calc(100% + 10px); bottom: 18%; font-size: 19px; color: #7dff5a; animation: vh-pop-up 0.95s ease-out forwards; }
+.vh-friends { font-size: 18px; } .vh-friends span { font-style: normal; } .vh-friends i { width: 36px; height: 36px; border-radius: 6px; font-size: 26px; background: linear-gradient(135deg, #f0f03a, #48e86a); }
+html.touch .vh-nums { display: none; }
+
+/* ---------------------------------------------------------------- right: the pack, Custom Jump, the next multiplier, the offer */
+.vh-right { width: 190px; }
+.vh-name { font-size: 22px; } .vh-price { color: #8cf43a; font-size: 18px; }
+.vh-right > .vh-pack { display: flex; flex-direction: column; align-items: center; width: 180px; height: 126px; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.35), transparent); }
+.vh-pack > .i3 { margin-bottom: -12px; } .vh-pack > span { position: relative; } .vh-pack > s { position: absolute; left: 22px; top: 8px; z-index: 2; rotate: -14deg; font-size: 20px; color: #e8323c; text-decoration: none; }
+.vh-pack > s::after { content: ''; position: absolute; left: -8px; right: -8px; top: 50%; height: 5px; margin-top: -2px; border-radius: 3px; background: #ee1c30; box-shadow: 0 0 0 1px var(--vh-ink); }
+.vh-custom { width: 142px; height: 56px; margin-top: 30px; border-width: 3.500px !important; border-radius: 8px; background: var(--k-studs), linear-gradient(#e4e4e6, #a9a9ae) !important; background-size: 20px 20px, auto !important; }
+.vh-custom .cap { top: -14px; font-size: 19px; } .vh-custom > b { top: 13px; font-size: 25px; color: #fff; } .vh-custom .pen { left: -28px; top: 2px; }
+.vh-custom .max { left: -10px; right: -10px; top: 43px; display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 17px !important; color: #fff; } .vh-custom .max .i3 { margin: -8px 0; }
+.vh-right > .vh-money { width: 142px; height: 56px; margin: 30px 0 28px; border: 3.500px solid var(--vh-ink); border-radius: 8px; background: var(--k-studs), var(--q-rainbow); background-size: 20px 20px, auto; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.22); }
+.vh-money > .i3 { position: absolute; left: 50%; top: 50%; translate: -50% -52%; } .vh-money > b { position: relative; font-size: 21px; white-space: nowrap; } .vh-money > span { position: absolute; left: -20px; right: -20px; top: calc(100% + 8px); font-size: 17px; white-space: nowrap; }
+.vh-money:hover, .vh-pack:hover { transform: scale(1.05); } .vh-money:active, .vh-pack:active { transform: scale(0.94); }
+.vh-offer { margin-top: 0; width: 180px; } .vh-offer .vh-name { margin-top: -34px; white-space: nowrap; max-width: none; } .vh-offer .vh-cheap { left: 0; right: 0; top: 2px; rotate: none; text-align: center; font-size: 19px; color: #fff; }
+html.one-offer .vh-pack { display: none; }
+/* (a phone held sideways: the multiplier beside Custom Jump) */
+html.touch.landscape .vh-right > .vh-money { position: absolute; right: calc(100% + 22px); top: 156px; margin: 0; } html.touch.landscape.one-offer .vh-right > .vh-money { top: 30px; } html.touch.landscape .vh-offer { margin-top: 32px; }
+
+/* ---------------------------------------------------------------- bottom right: free x2 Money, the coil's switch */
+.vh-corner { position: absolute; right: calc(14px * var(--ui) + var(--sr)); bottom: calc(16px * var(--ui) + var(--sb)); display: flex; align-items: flex-end; gap: 16px; scale: var(--ui); transform-origin: 100% 100%; }
+html.touch .vh-corner { display: none; }
+.vh-ctile { position: relative; box-sizing: border-box; width: 80px; height: 78px; padding: 0; border: 3.500px solid var(--vh-ink); border-radius: 8px; cursor: pointer; --a: #18c83a; --b: #0a5a32; background: var(--k-studs), linear-gradient(200deg, var(--a), var(--b)); background-size: 20px 20px, auto; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.14); transition: transform 0.1s; }
+.vh-ctile.coil { width: 104px; --a: #a8abb4; --b: #5a5e6a; } .vh-ctile.coil.on { --a: #c86aff; --b: #6a14c8; } .vh-ctile.coil:not(.on) .i3 { filter: grayscale(0.85); }
+.vh-ctile > .i3 { position: absolute; left: 50%; top: 6px; translate: -50% 0; }
+.vh-ctile > span { position: absolute; left: -12px; right: -12px; bottom: -9px; text-align: center; font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; } .vh-ctile > em { position: absolute; left: -20px; right: -20px; top: -13px; text-align: center; font-size: 17px; line-height: 1; white-space: nowrap; }
+.vh-ctile.free.ready > span { color: #8cff3a; } .vh-ctile.free.ready { animation: vh-beat 1.2s ease-in-out infinite; } .vh-ctile.coil em b { color: #ff7a7a; } .vh-ctile.coil.on em b { color: #a4f43a; } .vh-ctile.coil.on > span { color: #ff8a8a; } .vh-ctile.coil:not(.on) > span { color: #a4f43a; }
+.vh-ctile:hover { transform: scale(1.05); } .vh-ctile:active { transform: scale(0.94); }
+
+/* ---------------------------------------------------------------- bottom middle */
+.vh-hotbar { display: flex; gap: 6px; } .vh-slot > .i3.mid { margin-top: 4px; }
+
+/* ---------------------------------------------------------------- a phone: what is of no use just then makes room */
+html.compact .hub-hud:has(.hub-carry) :is(.vh-daily, .vh-money, .vh-offer, .vh-pack), html.compact .hub-hud:has(.hub-toast) .vh-daily,
+html.compact.portrait .hub-hud:has(.hub-stop) :is(.vh-money, .vh-custom, .vh-offer, .vh-pack) { visibility: hidden; }
+html.portrait.touch .hub-hud:has(.hub-notice) .vh-offer { visibility: hidden; }
+html.day-beside.dock.touch .vh-daily { left: calc(var(--stl) + 150px * clamp(0.62, var(--ui), 1)); top: calc(var(--stt) + 48px * clamp(0.62, var(--ui), 1)); }
+/* carrying: the red bar has the place of the Jump switch, the guardian's warning that of the offers */
+html.tight .hub-hud:has(.hub-carry) .vh-lower, html:is(.short, .tight).touch .hub-hud:has(.hub-carry) .hub-notice,
+html.compact .hub-hud:has(.hub-toast) .hub-feed-line { visibility: hidden; }
+html.tight .hub-carry { bottom: calc(var(--sy) + 24px); font-size: 17px; }
+html.short.touch .hub-carry { bottom: var(--nc); }
+html:is(.short.touch, .tight) .hub-hud:has(.hub-carry) .hub-top { left: var(--txc); top: var(--tyc); width: calc(var(--twc) / var(--ui)); }
+html.portrait:not(.touch) .hub-carry { bottom: calc(var(--hotbar-b) + 190px * var(--ui)); }
+/* training: the numbers and the x2 passes on the left, the step count and TAP beside them */
+html.compact .hub-hud:has(.hub-stop) .vh-daily, html.short.touch .hub-hud:has(.hub-stop) .vh-money { visibility: hidden; }
+html.compact.portrait .hub-only { bottom: var(--sy); }
+html.compact.portrait .hub-rainbow { bottom: calc(var(--sy) + 20px); }
+html.short.touch .hub-tap { left: 62%; } html.short.touch .hub-step { left: 64.5%; }
+html.short.touch .hub-only, html.short.touch .hub-only.hatch { bottom: calc(var(--nc) - 12px); }
+html.short.touch .hub-rainbow { bottom: calc(var(--nc) + 8px); }
+html.compact.portrait .hub-tap { left: max(50%, 172px); }

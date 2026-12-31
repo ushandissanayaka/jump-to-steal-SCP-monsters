@@ -1,0 +1,3 @@
+# Jump to Steal SCP Monsters – client
+
+three.js + React client for Bloxity. Copy `.env.example` to `.env`, then `npm run dev`.

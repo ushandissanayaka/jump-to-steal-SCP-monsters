@@ -1,0 +1,16 @@
+# reference material (not tracked)
+references/
+
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db
+
+# server save files (local development)
+jump-to-steal-SCP-monsters-server/data/*.json
+
+# Claude Code personal settings
+.claude/settings.local.json
